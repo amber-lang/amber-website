@@ -28,8 +28,11 @@
     content: "";
     position: absolute;
     z-index: -1;
-    inset: 30% -4% -24%;
-    background: radial-gradient(ellipse at center, #ff68002e, transparent 70%);
+    inset: auto -6% -11rem;
+    height: clamp(14rem, 26vw, 22rem);
+    background: url("/wallpaper.jpg") center 30% / cover no-repeat;
+    filter: brightness(1.6);
+    mask-image: radial-gradient(ellipse 52% 50%, black 65%, transparent);
     pointer-events: none;
 }
 

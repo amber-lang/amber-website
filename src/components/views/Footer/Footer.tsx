@@ -11,8 +11,8 @@ export default function Footer() {
                 <CallToActionButton />
             </div>
             <div className={styles.bottom}>
-                <a className={styles.logo} href="#" aria-label="Amber home"><SeasonalLogoType /></a>
-                <span>© {new Date().getFullYear()} Amber</span>
+                <a className={styles.logo} href="#" aria-label="amber home"><SeasonalLogoType /></a>
+                <span>© {new Date().getFullYear()} amber</span>
                 <Link href="/analytics">View telemetry data</Link>
             </div>
         </footer>

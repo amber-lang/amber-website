@@ -8,7 +8,7 @@ export default function SeasonalLogoType() {
     if (month === 11) {
         return <Image
             src={AmberChristmas}
-            alt="Amber logo christmas edition"
+            alt="amber logo christmas edition"
             style={{
                 position: 'relative',
                 width: 'auto',
@@ -21,7 +21,7 @@ export default function SeasonalLogoType() {
     }
     return <Image
         src={AmberDefault}
-        alt="Amber logo"
+        alt="amber logo"
         style={{ height: '100%', width: 'auto' }}
     />
 }

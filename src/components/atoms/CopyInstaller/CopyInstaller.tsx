@@ -11,14 +11,14 @@ function installLabel() {
     if (/Windows/i.test(agent)) return "Install on WSL";
     if (/Macintosh/i.test(agent)) return "Install on macOS";
     if (/Linux/i.test(agent) && !/Android/i.test(agent)) return "Install on Linux";
-    return "Install Amber";
+    return "Install amber";
 }
 
 // The platform is stable for the lifetime of the page.
 const subscribe = () => () => {};
 
 export default function CopyInstaller() {
-    const label = useSyncExternalStore(subscribe, installLabel, () => "Install Amber");
+    const label = useSyncExternalStore(subscribe, installLabel, () => "Install amber");
 
     return (
         <div className={styles.container}>

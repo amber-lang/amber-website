@@ -67,13 +67,3 @@
         font-size: 1.3rem;
     }
 }
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .feature img {
-        transition: transform 320ms cubic-bezier(.2, 1.65, .35, 1);
-    }
-
-    .feature:hover img {
-        transform: translateY(-0.25rem) rotate(-6deg) scale(1.08);
-    }
-}

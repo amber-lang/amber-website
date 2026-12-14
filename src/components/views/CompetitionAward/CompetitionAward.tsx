@@ -7,8 +7,7 @@ export default function CompetitionAward() {
     return (
         <section className={styles.section}>
             <div className={styles.details}>
-                <p>University of Wrocław · 2024</p>
-                <h2>Best Engineering Project in Technology</h2>
+                <h2>First place for the best bachelor’s thesis in computer science</h2>
                 <Image className={styles.logo} src={imageUniversityWroclaw} alt="Uniwersytet Wrocławski" />
                 <a href="https://ii.uni.wroc.pl/instytut/aktualnosci/578">
                     Read about the award <span aria-hidden="true">↗</span>

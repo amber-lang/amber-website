@@ -10,7 +10,7 @@ const example = `fun greet(name: Text): Text {
     return "Hello, {name}!"
 }
 
-let names = ["Amber", "Bash"]
+let names = ["amber", "bash"]
 for name in names {
     echo(greet(name))
 }`;
@@ -50,7 +50,7 @@ export default function JumbotronCode() {
                             <path d="M3 11a9 9 0 1 1 2.5 7.3M3 4v7h7" />
                         </svg>
                     </button>
-                    <CopyButton text={example} label="Copy Amber example" />
+                    <CopyButton text={example} label="Copy amber example" />
                 </div>
             </figcaption>
             <div key={replay}>
@@ -64,7 +64,7 @@ export default function JumbotronCode() {
                 ))}</code></pre>
                 <div className={styles.shell}>
                     <div className={styles.command}><span className={styles.prompt}>$</span> amber run hello.ab</div>
-                    <samp>Hello, Amber!<br />Hello, Bash!</samp>
+                    <samp>Hello, amber!<br />Hello, bash!</samp>
                 </div>
             </div>
         </figure>

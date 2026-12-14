@@ -7,12 +7,6 @@
     margin: var(--spacing) auto;
 }
 
-.details p {
-    margin-bottom: 1.2rem;
-    color: var(--accent);
-    font: 500 0.875rem/1.6 var(--mono);
-}
-
 .details h2 {
     font-size: clamp(2.2rem, 3.7vw, 3.25rem);
     text-wrap: balance;

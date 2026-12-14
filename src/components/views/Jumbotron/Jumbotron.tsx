@@ -16,15 +16,13 @@ function Waves() {
                     <stop offset="1" stopColor="#ff9a24" />
                 </linearGradient>
             </defs>
-            <g stroke="url(#thread)" strokeWidth=".95" className={styles.ribbon}>
+            <g stroke="url(#thread)" strokeWidth=".95">
                 {Array.from({ length: 44 }, (_, i) => (
-                    <path key={i} opacity={0.9 - i * 0.015}
+                    <path key={`upper-${i}`} opacity={0.9 - i * 0.015}
                         d={`M 90 ${730 - i * 4} C 580 ${740 - i * 8}, 600 ${450 + i * 7}, 960 ${535 + i * 3} S 1270 ${270 - i * 9}, 1470 ${150 - i * 5}`} />
                 ))}
-            </g>
-            <g stroke="url(#thread)" strokeWidth=".95" className={styles.ribbon}>
                 {Array.from({ length: 36 }, (_, i) => (
-                    <path key={i} opacity={0.13 + i * 0.012}
+                    <path key={`lower-${i}`} opacity={0.13 + i * 0.012}
                         d={`M 265 ${760 - i * 3} C 605 ${340 + i * 12}, 1040 ${900 - i * 8}, 1240 ${350 + i * 5} C 1330 ${135 + i * 9}, 1350 ${120 + i * 9}, 1480 ${65 + i * 8}`} />
                 ))}
             </g>
@@ -45,12 +43,12 @@ export default function Jumbotron() {
                             {isDecember && (
                                 <Image className={styles.hat} src="/logotypes/winter-hat.png" alt="" width={80} height={80} priority />
                             )}
-                            Amber.
+                            amber.
                         </span>
                         <br />
-                        <span className={styles.bash}>Run Bash.</span>
+                        <span className={styles.bash}>Run bash.</span>
                     </h1>
-                    <p>A modern, type-safe language that compiles to Bash. Catch errors before your scripts run.</p>
+                    <p>A modern, type-safe language that compiles to bash. Catch errors before your scripts run.</p>
                     <div className={styles.actions}>
                         <CallToActionButton />
                         <a className={styles.demo} href="#demo">

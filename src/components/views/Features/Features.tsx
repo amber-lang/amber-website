@@ -31,8 +31,8 @@ const FEATURES = [
     },
     {
         icon: iconInterop,
-        title: "Bash Ready",
-        paragraph: "Interoperate with Bash scripts."
+        title: "Works with bash",
+        paragraph: "Interoperate with bash scripts."
     },
     {
         icon: iconStdlib,
@@ -44,7 +44,7 @@ const FEATURES = [
 export default function Features() {
     return (
         <section id="features" className={styles.section}>
-            <h2>Why Amber?</h2>
+            <h2>Why amber?</h2>
             <div className={styles.grid}>
                 {FEATURES.map(feature => (
                     <div className={styles.feature} key={feature.title}>

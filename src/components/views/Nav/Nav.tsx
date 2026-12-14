@@ -5,7 +5,7 @@ export default function Nav() {
     return (
         <nav className={styles.nav} aria-label="Main">
             <div className={styles.inner}>
-                <a className={styles.brand} href="#" aria-label="Amber home">
+                <a className={styles.brand} href="#" aria-label="amber home">
                     <Image src="/amber-logo.svg" alt="" width={45} height={45} priority />
                     amber
                 </a>

@@ -5,11 +5,11 @@ import "cal-sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Amber",
-  description: "Amber The Programming Language",
+  title: "amber",
+  description: "amber programming language",
   openGraph: {
-      title: "Amber The Programming Language",
-      siteName: "Welcome to Amber",
+      title: "amber programming language",
+      siteName: "Welcome to amber",
       type: "website",
       images: [
           {
