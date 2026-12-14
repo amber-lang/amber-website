@@ -4,9 +4,17 @@
 
 .cta {
     text-align: center;
-    padding: var(--spacing) 5%;
-    background: radial-gradient(ellipse 52% 130% at 50% 140%, #ed610034, transparent);
+    padding: var(--spacing) 5% 0;
+    background: radial-gradient(ellipse 32rem 25rem at 50% 100%, #ed610018, transparent);
     border-bottom: 1px solid var(--line);
+}
+
+.crystal {
+    display: block;
+    margin: 3rem auto 0;
+    width: min(100%, 39rem);
+    height: auto;
+    mask-image: linear-gradient(black 68%, transparent);
 }
 
 .cta h2 {

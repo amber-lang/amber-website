@@ -1,3 +1,4 @@
+import AmberCrystal from "./AmberCrystal";
 import Link from "next/link";
 import CallToActionButton from "@/components/atoms/CallToActionButton/CallToActionButton";
 import SeasonalLogoType from "@/components/atoms/LogoType/LogoType";
@@ -9,6 +10,7 @@ export default function Footer() {
             <div className={styles.cta}>
                 <h2>Discover the joy of shell scripting.</h2>
                 <CallToActionButton />
+                <AmberCrystal />
             </div>
             <div className={styles.bottom}>
                 <a className={styles.logo} href="#" aria-label="amber home"><SeasonalLogoType /></a>

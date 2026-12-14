@@ -2,24 +2,13 @@
     position: relative;
     isolation: isolate;
     overflow: clip;
-    background:
-        radial-gradient(ellipse 32% 52% at 94% 58%, #b3430a48, transparent),
-        radial-gradient(ellipse 50% 30% at 69% 86%, #f75c002b, transparent),
-        linear-gradient(115deg, #100f0e 33%, #1c120f);
-}
-
-.waves {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    background: #100f0e;
 }
 
 .inner {
     width: var(--content);
     margin: auto;
-    padding-block: clamp(5rem, 7.7vw, 8rem);
+    padding-block: clamp(6rem, 8.6vw, 8rem);
     display: grid;
     grid-template-columns: 0.95fr 1fr;
     align-items: center;
@@ -96,8 +85,8 @@
     .inner {
         grid-template-columns: minmax(0, 1fr);
         max-width: 34rem;
-        padding-block: 4rem;
-        gap: 3rem;
+        padding-block: 4rem 6rem;
+        gap: 6rem;
     }
 
     .text {
@@ -115,19 +104,12 @@
         margin-top: 1.2rem;
         text-wrap: balance;
     }
-
-    .waves {
-        top: auto;
-        width: 175%;
-        left: -60%;
-        height: 60%;
-    }
 }
 
 @media (max-width: 440px) {
     .inner {
-        padding-block: 3rem;
-        gap: 2.5rem;
+        padding-block: 3rem 4.5rem;
+        gap: 4.5rem;
     }
 
     .actions {
