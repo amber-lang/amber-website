@@ -2,8 +2,7 @@ import { source } from "@/components/atoms/AmberSyntax/examples";
 
 // Coordinates of the upper part of public/amber-logo.svg, including the glint.
 const halfFace = 479;
-// Inradius of an equilateral triangle with side length 2 * halfFace.
-const depth = halfFace / Math.sqrt(3);
+const depth = halfFace;
 const shoulder = 570;
 const shine = "M457 461a32 32 0 0 0 22-30V167a19 19 0 0 0-34-13L125 530a19 19 0 0 0 20 31Z";
 const pitch = -0.14;
@@ -19,7 +18,11 @@ export function crystalRenderer(ctx: CanvasRenderingContext2D) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const cell = ctx.measureText("0").width;
-    const cols = Math.ceil(Math.hypot(depth, halfFace) / cell);
+    // Fit the square's diagonal, including the outermost glyphs, during rotation.
+    const radius = Math.hypot(depth, halfFace);
+    const scale = (width - cell) / (2 * radius);
+    const step = cell / scale;
+    const cols = Math.floor(radius / step);
     // Continuous lighting keeps whole faces from flashing between colors.
     const palette = Array.from({ length: 161 }, (_, i) => {
         const t = i / 20;
@@ -31,9 +34,9 @@ export function crystalRenderer(ctx: CanvasRenderingContext2D) {
 
     return (angle: number) => {
         ctx.clearRect(0, 0, width, height);
-        // The three faces meet directly and taper to a common tip.
-        for (let side = 0; side < 3; side++) {
-            const yaw = angle + side * 2 * Math.PI / 3;
+        // The four faces meet directly and taper to a common tip.
+        for (let side = 0; side < 4; side++) {
+            const yaw = angle + side * Math.PI / 2;
             const sin = Math.sin(yaw);
             const cos = Math.cos(yaw);
 
@@ -47,12 +50,13 @@ export function crystalRenderer(ctx: CanvasRenderingContext2D) {
                 const reflection = Math.max(0, cos) ** 3;
 
                 for (let row = 0; row * 28 < height; row++) {
-                    const y = row * 28 + 14;
+                    const screenY = row * 28 + 14;
+                    const y = screenY / scale;
                     // The tip travels less than the wide base during a turn.
                     const travel = angle * depth * Math.min(y / shoulder, 1);
-                    const start = (row * 47 - Math.round(travel / cell)) % source.length;
+                    const start = (row * 47 - Math.round(travel / step)) % source.length;
                     for (let col = -cols; col <= cols; col++) {
-                        const x = col * cell;
+                        const x = col * step;
                         // Inverse of the face's orthographic projection after yaw and pitch.
                         const v = (cos * y - sin * sinPitch * x + z * sinPitch) / facing;
                         if (v < 0 || (v < shoulder) !== crown) continue;
@@ -61,11 +65,11 @@ export function crystalRenderer(ctx: CanvasRenderingContext2D) {
                         if (edge < 0) continue;
 
                         const lit = crown && ctx.isPointInPath(glint, u + halfFace, v);
-                        const rim = edge < cell || Math.abs(v - shoulder) < 14;
+                        const rim = edge < step || Math.abs(v - shoulder) < 14 / scale;
                         const shade = tone + (rim ? 1 : 0) + (lit ? 2 + 3 * reflection : 0);
                         ctx.fillStyle = palette[Math.round(Math.max(0, Math.min(8, shade)) * 20)];
                         const char = source[(start + col + 2 * source.length) % source.length];
-                        ctx.fillText(rim && char === " " ? "." : char, width / 2 + x, y);
+                        ctx.fillText(rim && char === " " ? "." : char, width / 2 + col * cell, screenY);
                     }
                 }
             }
