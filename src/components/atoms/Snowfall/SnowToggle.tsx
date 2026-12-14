@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import Snowfall from "./Snowfall";
 import styles from "./Snowfall.module.css";
+
+const Snowfall = lazy(() => import("./Snowfall"));
 
 const storageKey = "amber-snow";
 
@@ -39,7 +40,12 @@ export default function SnowToggle() {
                     {!enabled && <path className={styles.slash} d="M3 3l18 18" />}
                 </svg>
             </button>
-            {mounted && enabled && createPortal(<Snowfall />, document.body)}
+            {mounted && enabled && createPortal(
+                <Suspense fallback={null}>
+                    <Snowfall />
+                </Suspense>,
+                document.body,
+            )}
         </>
     );
 }

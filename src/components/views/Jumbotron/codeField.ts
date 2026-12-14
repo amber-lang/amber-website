@@ -72,6 +72,9 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
     const animated: Slot[] = [];
     let visible = false;
     let timer: number | undefined;
+    let layoutRaf = 0;
+    let disposed = false;
+    let lastSignature = "";
     let cell = 0;
     let line = 0;
 
@@ -84,17 +87,23 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
 
     const layout = () => {
         const bounds = canvas.getBoundingClientRect();
+        if (bounds.width <= 0 || bounds.height <= 0) return;
         const code = snippet.getBoundingClientRect();
         const font = getComputedStyle(snippet);
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+        const signature = `${Math.round(bounds.width)}x${Math.round(bounds.height)}:${Math.round(code.left - bounds.left)},${Math.round(code.top - bounds.top)},${Math.round(code.width)}x${Math.round(code.height)}:${font.fontSize}:${font.fontFamily}:${ratio}`;
+        if (signature === lastSignature) return;
+        lastSignature = signature;
+
         canvas.width = Math.round(bounds.width * ratio);
         canvas.height = Math.round(bounds.height * ratio);
-        ctx.scale(ratio, ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         ctx.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#d1ceca";
         cell = ctx.measureText("0").width;
         line = parseFloat(font.lineHeight);
+        if (!cell || !line) return;
         animated.length = 0;
 
         const left = code.left - bounds.left;
@@ -143,10 +152,19 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
         }
     };
 
+    const scheduleLayout = () => {
+        if (layoutRaf) return;
+        layoutRaf = requestAnimationFrame(() => {
+            layoutRaf = 0;
+            if (!disposed) layout();
+        });
+    };
+
     const update = () => {
         window.clearInterval(timer);
         if (!visible || reduced.matches || document.hidden) return;
         timer = window.setInterval(() => {
+            if (!animated.length) return;
             for (let i = 0; i < animated.length * 0.04; i++) {
                 const slot = animated[Math.floor(Math.random() * animated.length)];
                 const { choices, width } = slot.token;
@@ -157,10 +175,15 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
         }, 220);
     };
 
-    const size = new ResizeObserver(layout);
+    const size = new ResizeObserver(scheduleLayout);
     size.observe(canvas);
     size.observe(snippet);
     size.observe(copy);
+    document.fonts?.ready.then(() => {
+        if (disposed) return;
+        lastSignature = "";
+        scheduleLayout();
+    });
     const viewport = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         update();
@@ -169,6 +192,8 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
     document.addEventListener("visibilitychange", update);
     reduced.addEventListener("change", update);
     return () => {
+        disposed = true;
+        cancelAnimationFrame(layoutRaf);
         window.clearInterval(timer);
         viewport.disconnect();
         size.disconnect();

@@ -14,13 +14,7 @@
     margin: 3rem auto 0;
     width: min(100%, 39rem);
     height: auto;
-    mask-image: linear-gradient(
-        black 40%,
-        rgb(0 0 0 / 0.75) 55%,
-        rgb(0 0 0 / 0.4) 68%,
-        rgb(0 0 0 / 0.15) 80%,
-        transparent 92%
-    );
+    aspect-ratio: 1280 / 952;
 }
 
 .cta h2 {

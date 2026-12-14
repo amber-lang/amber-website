@@ -11,7 +11,6 @@ import {
     VariableGet,
     VariableInit,
 } from "@/components/atoms/AmberSyntax/AmberSyntax";
-import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import citiesMap from "./cities.json";
 import styles from "./EditorSimulation.module.css";
@@ -68,16 +67,20 @@ function Dock({ view, onChange }: { view: View; onChange: (view: View) => void }
         <div className={styles.dock} role="group" aria-label="Demo windows" ref={dock}>
             <span className={styles.indicator} ref={indicator} aria-hidden="true" />
             <button type="button" aria-label="Editor" title="Editor" aria-pressed={view === "editor"} onClick={() => onChange("editor")}>
-                <Image src="/icons/amber-file.webp" alt="" width={46} height={46} unoptimized />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/icons/amber-file.webp" alt="" width={46} height={46} loading="lazy" decoding="async" />
             </button>
             <button type="button" aria-label="Terminal" title="Terminal" aria-pressed={view === "terminal"} onClick={() => onChange("terminal")}>
-                <Image src="/icons/terminal.webp" alt="" width={46} height={46} unoptimized />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/icons/terminal.webp" alt="" width={46} height={46} loading="lazy" decoding="async" />
             </button>
             <button type="button" aria-label="Split view" title="Split view" aria-pressed={view === "split"} onClick={() => onChange("split")}>
                 {/* Editor and terminal icons cut diagonally, editor on top. */}
                 <span className={styles.split}>
-                    <Image src="/icons/amber-file.webp" alt="" width={46} height={46} unoptimized />
-                    <Image src="/icons/terminal.webp" alt="" width={46} height={46} unoptimized />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/icons/amber-file.webp" alt="" width={46} height={46} loading="lazy" decoding="async" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/icons/terminal.webp" alt="" width={46} height={46} loading="lazy" decoding="async" />
                 </span>
             </button>
         </div>
@@ -214,7 +217,8 @@ export default function EditorSimulation() {
             <div className={styles.workspace} data-view={view}>
                 <div className={styles.editor} ref={editor}>
                     <div className={styles.bar}>
-                        <Image src="/amber-logo.svg" width={20} height={20} alt="" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/amber-logo.svg" width={20} height={20} alt="" loading="lazy" decoding="async" />
                         weather.ab
                         {view === "editor" && runButton}
                     </div>

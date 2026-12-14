@@ -4,7 +4,7 @@
     --muted: #bbb6b1;
     --line: #ffffff20;
     --mono: var(--font-geist-mono), monospace;
-    --display: "Cal Sans", var(--font-geist-sans), sans-serif;
+    --display: var(--font-cal-sans), var(--font-geist-sans), sans-serif;
     --spacing: clamp(4rem, 7vw, 7rem);
     color: #faf8f6;
     background: #100f0e;

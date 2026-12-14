@@ -1,4 +1,3 @@
-import Image from "next/image";
 import SnowToggle from "@/components/atoms/Snowfall/SnowToggle";
 import styles from "./Nav.module.css";
 
@@ -13,9 +12,11 @@ export default function Nav() {
             <div className={styles.inner}>
                 <a className={styles.brand} href="#" aria-label="amber home">
                     <span className={styles.mark}>
-                        <Image src="/amber-logo.svg" alt="" width={45} height={45} priority />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/amber-logo.svg" alt="" width={45} height={45} decoding="async" fetchPriority="high" />
                         {isDecember && (
-                            <Image className={styles.hat} src="/logotypes/winter-hat.png" alt="" width={40} height={40} priority />
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img className={styles.hat} src="/logotypes/winter-hat.webp" alt="" width={40} height={40} decoding="async" />
                         )}
                     </span>
                     amber

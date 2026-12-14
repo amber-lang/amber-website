@@ -35,8 +35,55 @@
     letter-spacing: 0;
 }
 
-.bash {
-    color: #b5afa9;
+/* A light gradient rising from a deeper amber at the bottom. Each rolling
+   letter carries its own copy, since a clip on the parent would leave a
+   still image of the moving glyphs behind. */
+.bash, .letter {
+    color: #e39a5f;
+    background: linear-gradient(to top, #d0743a, #e39a5f 75%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.shell {
+    display: inline-flex;
+}
+
+/* One counter wheel: the outgoing and incoming letters share a cell, and the
+   clip hides them once they roll past the line. */
+.column {
+    display: inline-grid;
+    clip-path: inset(0 -0.2em);
+}
+
+.letter {
+    grid-area: 1 / 1;
+}
+
+.out {
+    animation: roll-out 520ms cubic-bezier(.5,0,.2,1) forwards;
+}
+
+.in {
+    animation: roll-in 520ms cubic-bezier(.3,0,.15,1.25) backwards;
+}
+
+@keyframes roll-out {
+    to { transform: translateY(-100%); opacity: 0; }
+}
+
+@keyframes roll-in {
+    from { transform: translateY(100%); opacity: 0; }
+}
+
+.hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 .text p {

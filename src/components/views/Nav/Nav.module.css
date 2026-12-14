@@ -3,7 +3,7 @@
     top: 0;
     z-index: 10;
     background: #100f0ee6;
-    backdrop-filter: blur(18px);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
 }
 

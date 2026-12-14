@@ -10,7 +10,9 @@ const sentiment = new Sentiment();
 async function getGitHubURL(username: string) {
     const githubApiUrl = `https://api.github.com/users/${username}`;
     try {
-        const response = await fetch(githubApiUrl);
+        const response = await fetch(githubApiUrl, {
+            signal: AbortSignal.timeout(5000),
+        });
         console.log(response.status, githubApiUrl);
         if (response.status === 200) {
             return `https://github.com/${username}`;

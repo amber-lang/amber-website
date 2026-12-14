@@ -30,8 +30,7 @@
     z-index: -1;
     inset: auto -6% -11rem;
     height: clamp(14rem, 26vw, 22rem);
-    background: url("/wallpaper.jpg") center 30% / cover no-repeat;
-    filter: brightness(1.6);
+    background: url("/wallpaper.webp") center 30% / cover no-repeat;
     opacity: 0.5;
     mask-image: radial-gradient(ellipse 52% 50%, black 65%, transparent);
     pointer-events: none;
@@ -373,7 +372,6 @@ button.run {
 
     .dock img {
         transition: translate 460ms cubic-bezier(.3,1.35,.5,1), scale 460ms cubic-bezier(.3,1.35,.5,1);
-        will-change: translate, scale, transform;
     }
 
     .dock button:hover img {

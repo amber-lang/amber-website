@@ -1,5 +1,4 @@
 import AmberCrystal from "./AmberCrystal";
-import Link from "next/link";
 import CallToActionButton from "@/components/atoms/CallToActionButton/CallToActionButton";
 import SeasonalLogoType from "@/components/atoms/LogoType/LogoType";
 import styles from "./Footer.module.css";
@@ -15,7 +14,8 @@ export default function Footer() {
             <div className={styles.bottom}>
                 <a className={styles.logo} href="#" aria-label="amber home"><SeasonalLogoType /></a>
                 <span>© {new Date().getFullYear()} amber</span>
-                <Link href="/analytics">View telemetry data</Link>
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/analytics">View telemetry data</a>
             </div>
         </footer>
     );

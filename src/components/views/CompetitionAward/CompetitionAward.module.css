@@ -5,6 +5,8 @@
     gap: 7%;
     width: var(--content);
     margin: var(--spacing) auto;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
 }
 
 .details h2 {
@@ -28,6 +30,8 @@
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 1400 / 786;
+    background: #1a1918;
     border-radius: 1rem;
 }
 
