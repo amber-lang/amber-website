@@ -1,6 +1,60 @@
-import { source } from "@/components/atoms/AmberSyntax/examples";
+import { programs } from "@/components/atoms/AmberSyntax/examples";
 
-const characters = source.replace(/\s/g, "");
+// Only swap tokens that can occupy the same position in these examples.
+// Parentheses let a return expression double as an argument to echo.
+const alternatives: Record<string, string[]> = {
+    return: ["echo"],
+    let: ["const"],
+    continue: ["break"],
+    '"Hello, {name}!"': ['"Howdy, {name}!"'],
+    '"Hi, {name}!"': ['"Hi, {name}."'],
+    '"Missing name"': ['"Invalid name"'],
+    '"src/{name}.ab"': ['"lib/{name}.ab"'],
+    '"main"': ['"core"', '"init"'],
+    '"test"': ['"demo"', '"util"'],
+    '"amber"': ['"shell"', '"hello"'],
+    '"bash"': ['"main"', '"test"'],
+    "2": ["3", "4"],
+    "8": ["5", "7"],
+    "21": ["34", "55"],
+    "*": ["+", "-"],
+};
+
+const stream = programs.join("\n").replace(/return (.+)/g, "return ($1)").replace(/\s+/g, " ") + " ";
+const tokens = Array.from(stream.matchAll(/("[^"]*"|\w+|\S)( ?)/g), ([, word, space]) => {
+    const choices = [word, ...(alternatives[word] ?? [])];
+    const width = Math.max(...choices.map(choice => choice.length));
+    return { choices, width, advance: width + space.length };
+});
+
+type Slot = { x: number; y: number; token: typeof tokens[number]; index: number };
+
+// Measure the rendered lines, including wrapped headings and the seasonal hat.
+function contentRects(copy: HTMLElement, snippet: HTMLPreElement) {
+    const range = document.createRange();
+    const rects = [...copy.children, snippet].flatMap(element => {
+        if (!element.matches("h1, p, pre")) return [element.getBoundingClientRect()];
+        range.selectNodeContents(element);
+        return [...range.getClientRects()].filter(rect => rect.width > 0);
+    });
+    const button = snippet.parentElement?.querySelector("button");
+    if (button) rects.push(button.getBoundingClientRect());
+    return rects;
+}
+
+// Take a single span across both columns. Nearby lines round the outline
+// above and below each element, without painting a mask over the code.
+function opening(rects: DOMRect[], y: number, line: number, cell: number) {
+    let left = Infinity;
+    let right = -Infinity;
+    for (const rect of rects) {
+        const distance = Math.max(0, rect.top - y, y - rect.bottom) / line;
+        const inset = cell * (12 * Math.max(0, distance - 0.7) ** 2 - 2);
+        left = Math.min(left, rect.left + inset);
+        right = Math.max(right, rect.right - inset);
+    }
+    return { left, right };
+}
 
 // Keep the decorative grid aligned to the real, selectable program even
 // when the web font arrives or the layout switches to a single column.
@@ -9,23 +63,20 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
     const copy = canvas.parentElement?.querySelector<HTMLElement>("[data-hero-copy]");
     if (!ctx || !copy) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const cells: { x: number; y: number; alpha: number; char: string }[] = [];
+    const animated: Slot[] = [];
     let visible = false;
     let timer: number | undefined;
     let cell = 0;
     let line = 0;
 
-    function paint(context: CanvasRenderingContext2D, index: number, char: string) {
-        const { x, y, alpha } = cells[index];
-        context.clearRect(x, y, cell, line);
-        context.globalAlpha = alpha;
-        context.fillText(char, x, y + line / 2);
-    }
+    const paint = ({ x, y, token, index }: Slot) => {
+        ctx.globalAlpha = 0.1 + 0.14 * Math.random();
+        ctx.fillText(token.choices[index], x, y + line / 2);
+    };
 
     const layout = () => {
         const bounds = canvas.getBoundingClientRect();
         const code = snippet.getBoundingClientRect();
-        const text = copy.getBoundingClientRect();
         const font = getComputedStyle(snippet);
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(bounds.width * ratio);
@@ -36,27 +87,29 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
         ctx.fillStyle = "#d1ceca";
         cell = ctx.measureText("0").width;
         line = parseFloat(font.lineHeight);
-        cells.length = 0;
+        animated.length = 0;
 
         const left = code.left - bounds.left;
         const top = code.top - bounds.top;
-        for (let row = -Math.ceil(top / line); top + row * line < bounds.height; row++) {
+        const rects = contentRects(copy, snippet);
+        const first = -Math.floor(left / cell);
+        const end = Math.floor((bounds.width - left) / cell);
+        const firstRow = -Math.floor(top / line);
+        for (let row = firstRow; top + (row + 1) * line <= bounds.height; row++) {
             const y = top + row * line;
-            for (let col = -Math.ceil(left / cell); left + col * cell < bounds.width; col++) {
-                const x = left + col * cell;
-                const cx = bounds.left + x + cell / 2;
-                const cy = bounds.top + y + line / 2;
-                const space = Math.hypot(
-                    Math.max(0, text.left - cx, cx - text.right),
-                    Math.max(0, text.top - cy, cy - text.bottom),
-                );
-                const gap = Math.max(code.left - cx, cx - code.right, code.top - cy, cy - code.bottom);
-                if (space < 12 || gap < cell) continue;
-                const fade = Math.min(1, (space - 12) / 72, gap / (cell * 4));
-                const alpha = (0.11 + 0.16 * Math.random()) * fade;
-                const char = source[((row * 67 + col) % source.length + source.length) % source.length];
-                cells.push({ x, y, alpha, char });
-                paint(ctx, cells.length - 1, char);
+            const gap = opening(rects, bounds.top + y + line / 2, line, cell);
+            const from = Math.floor((gap.left - code.left) / cell);
+            const to = Math.ceil((gap.right - code.left) / cell);
+            let cursor = (row - firstRow) * 17;
+            let col = first;
+            while (col < end) {
+                const token = tokens[cursor++ % tokens.length];
+                if (from < to && col < to && col + token.width > from) col = to;
+                if (col + token.width > end) break;
+                const slot = { x: left + col * cell, y, token, index: 0 };
+                paint(slot);
+                if (token.choices.length > 1) animated.push(slot);
+                col += token.advance;
             }
         }
     };
@@ -65,12 +118,14 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
         window.clearInterval(timer);
         if (!visible || reduced.matches || document.hidden) return;
         timer = window.setInterval(() => {
-            for (let i = 0; i < cells.length * 0.045; i++) {
-                const index = Math.floor(Math.random() * cells.length);
-                const random = characters[Math.floor(Math.random() * characters.length)];
-                paint(ctx, index, Math.random() < 0.5 ? random : cells[index].char);
+            for (let i = 0; i < animated.length * 0.04; i++) {
+                const slot = animated[Math.floor(Math.random() * animated.length)];
+                const { choices, width } = slot.token;
+                slot.index = (slot.index + 1) % choices.length;
+                ctx.clearRect(slot.x, slot.y, width * cell, line);
+                paint(slot);
             }
-        }, 130);
+        }, 220);
     };
 
     const size = new ResizeObserver(layout);

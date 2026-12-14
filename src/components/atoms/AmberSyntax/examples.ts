@@ -7,7 +7,7 @@ for name in names {
     echo(greet(name))
 }`;
 
-const programs = [
+export const programs = [
     example,
     `let names = ["amber", ""]
 for name in names {
@@ -35,5 +35,5 @@ for file in files {
 }`,
 ];
 
-// A continuous stream of amber source for the two decorative displays.
+// The crystal samples individual characters from this continuous stream.
 export const source = programs.join(" ").replace(/\s+/g, " ") + " ";
