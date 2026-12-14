@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./CopyButton.module.css";
 
 type Props = {
@@ -11,20 +11,25 @@ type Props = {
 
 export default function CopyButton({ text, label, onCopy }: Props) {
     const [status, setStatus] = useState("");
+    const timer = useRef<number | undefined>(undefined);
 
-    useEffect(() => {
-        if (!status) return;
-        const timer = setTimeout(() => setStatus(""), 2000);
-        return () => clearTimeout(timer);
-    }, [status]);
+    useEffect(() => () => window.clearTimeout(timer.current), []);
+
+    // Restart the timer on every result, even when the message is the same
+    // as the last one, so a quick second copy still shows for two seconds.
+    function show(message: string) {
+        setStatus(message);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setStatus(""), 2000);
+    }
 
     async function copy() {
         try {
             await navigator.clipboard.writeText(text);
-            setStatus("Copied!");
+            show("Copied!");
             onCopy?.();
         } catch {
-            setStatus("Copy failed");
+            show("Copy failed");
         }
     }
 

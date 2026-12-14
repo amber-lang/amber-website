@@ -35,7 +35,7 @@ export default function Snowfall() {
         const element = canvas.current;
         const context = element?.getContext("2d");
         if (!element || !context) return;
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
         const font = getComputedStyle(element).getPropertyValue("--font").trim() || "monospace";
         let dpr = Math.min(devicePixelRatio || 1, 1.5);
@@ -140,9 +140,12 @@ export default function Snowfall() {
             frame = requestAnimationFrame(draw);
         };
 
+        // Also stops, and clears the flakes, when reduced motion is turned on
+        // while the snow is falling.
         const update = () => {
             cancelAnimationFrame(frame);
-            if (!visible || document.hidden) return;
+            if (reduced.matches) context.clearRect(0, 0, width, height);
+            if (!visible || document.hidden || reduced.matches) return;
             last = performance.now();
             frame = requestAnimationFrame(draw);
         };
@@ -154,6 +157,7 @@ export default function Snowfall() {
         });
         visibility.observe(element);
         document.addEventListener("visibilitychange", update);
+        reduced.addEventListener("change", update);
 
         return () => {
             disposed = true;
@@ -163,6 +167,7 @@ export default function Snowfall() {
             layout.disconnect();
             window.removeEventListener("resize", scheduleResize);
             document.removeEventListener("visibilitychange", update);
+            reduced.removeEventListener("change", update);
         };
     }, []);
 
