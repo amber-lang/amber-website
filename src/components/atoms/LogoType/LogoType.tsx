@@ -1,5 +1,3 @@
-'use client'
-
 import Image from 'next/image'
 import AmberDefault from '@/../public/logotypes/amber-default.svg'
 import AmberChristmas from '@/../public/logotypes/amber-christmas.svg'

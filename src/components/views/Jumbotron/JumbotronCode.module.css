@@ -22,8 +22,24 @@
     border-bottom-right-radius: 0;
 }
 
-.bar button {
+.controls {
+    display: flex;
     justify-self: end;
+}
+
+button.replay {
+    display: none;
+    place-items: center;
+    background: none;
+    border: 0;
+    border-radius: 0.4rem;
+    color: #b6b0aa;
+    width: 2.5rem;
+}
+
+.replay:hover {
+    color: white;
+    background: #ffffff10;
 }
 
 .dots {
@@ -49,6 +65,16 @@
 .source {
     padding: 1.55em 1em 1.55em 0;
     overflow: auto;
+}
+
+.line {
+    display: inline-block;
+    vertical-align: bottom;
+}
+
+.command {
+    display: block;
+    width: fit-content;
 }
 
 .line::before {
@@ -99,4 +125,47 @@
     .line::before {
         width: 2.8em;
     }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    button.replay {
+        display: grid;
+    }
+
+    .replay svg {
+        transition: transform 320ms;
+    }
+
+    .replay:hover svg {
+        transform: rotate(-45deg);
+    }
+
+    .line {
+        animation: write 260ms ease-out backwards;
+    }
+
+    .command {
+        animation: write 540ms steps(20) 1.05s backwards;
+    }
+
+    .shell samp {
+        animation: result 240ms 1.65s backwards;
+    }
+
+    .shell samp::after {
+        animation: blink 1.1s steps(1) 1.8s infinite;
+    }
+}
+
+@keyframes write {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+}
+
+@keyframes result {
+    from { opacity: 0; }
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
 }

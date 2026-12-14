@@ -1,3 +1,4 @@
+import Image from "next/image";
 import CallToActionButton from "@/components/atoms/CallToActionButton/CallToActionButton";
 import CopyInstaller from "@/components/atoms/CopyInstaller/CopyInstaller";
 import JumbotronCode from "./JumbotronCode";
@@ -15,11 +16,13 @@ function Waves() {
                     <stop offset="1" stopColor="#ff9a24" />
                 </linearGradient>
             </defs>
-            <g stroke="url(#thread)" strokeWidth=".95">
+            <g stroke="url(#thread)" strokeWidth=".95" className={styles.ribbon}>
                 {Array.from({ length: 44 }, (_, i) => (
                     <path key={i} opacity={0.9 - i * 0.015}
                         d={`M 90 ${730 - i * 4} C 580 ${740 - i * 8}, 600 ${450 + i * 7}, 960 ${535 + i * 3} S 1270 ${270 - i * 9}, 1470 ${150 - i * 5}`} />
                 ))}
+            </g>
+            <g stroke="url(#thread)" strokeWidth=".95" className={styles.ribbon}>
                 {Array.from({ length: 36 }, (_, i) => (
                     <path key={i} opacity={0.13 + i * 0.012}
                         d={`M 265 ${760 - i * 3} C 605 ${340 + i * 12}, 1040 ${900 - i * 8}, 1240 ${350 + i * 5} C 1330 ${135 + i * 9}, 1350 ${120 + i * 9}, 1480 ${65 + i * 8}`} />
@@ -30,12 +33,23 @@ function Waves() {
 }
 
 export default function Jumbotron() {
+    const isDecember = new Date().getMonth() === 11;
+
     return (
         <section className={styles.hero}>
             <Waves />
             <div className={styles.inner}>
                 <div className={styles.text}>
-                    <h1>Write Amber.<br /><span>Run Bash.</span></h1>
+                    <h1>
+                        Write <span className={styles.name}>
+                            {isDecember && (
+                                <Image className={styles.hat} src="/logotypes/winter-hat.png" alt="" width={80} height={80} priority />
+                            )}
+                            Amber.
+                        </span>
+                        <br />
+                        <span className={styles.bash}>Run Bash.</span>
+                    </h1>
                     <p>A modern, type-safe language that compiles to Bash. Catch errors before your scripts run.</p>
                     <div className={styles.actions}>
                         <CallToActionButton />

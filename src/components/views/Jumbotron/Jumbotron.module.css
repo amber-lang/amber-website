@@ -36,7 +36,22 @@
     word-spacing: 0.02em;
 }
 
-.text h1 span {
+.name {
+    position: relative;
+    display: inline-block;
+}
+
+.hat {
+    position: absolute;
+    top: -0.46em;
+    left: -0.09em;
+    width: 0.82em;
+    height: auto;
+    user-select: none;
+    transform-origin: 50% 85%;
+}
+
+.bash {
     background: linear-gradient(100deg, #ffb334, #ff641d);
     background-clip: text;
     color: transparent;
@@ -125,4 +140,45 @@
         font-size: 0.925rem;
         padding-inline: 0.85rem;
     }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ribbon {
+        transform-origin: 70% 80%;
+        animation: drift 8s ease-in-out infinite alternate;
+    }
+
+    .ribbon:last-child {
+        animation-duration: 6s;
+        animation-direction: alternate-reverse;
+    }
+
+    .hat {
+        animation: settle 750ms 280ms backwards;
+        transition: rotate 420ms cubic-bezier(.15, 1.8, .35, 1);
+    }
+
+    .name:hover .hat {
+        rotate: -12deg;
+    }
+
+    .demo svg {
+        transition: transform 200ms;
+    }
+
+    .demo:hover svg {
+        transform: scale(1.2);
+    }
+}
+
+@keyframes drift {
+    from { transform: translateY(2%) rotate(-2deg) scale(1.04, 0.98); }
+    to { transform: translateY(-2%) rotate(2deg) scale(1.04, 1.07); }
+}
+
+@keyframes settle {
+    0% { opacity: 0; transform: translateY(-0.4em) rotate(-22deg); }
+    55% { opacity: 1; transform: translateY(0.04em) rotate(8deg); }
+    78% { transform: rotate(-4deg); }
+    100% { transform: rotate(0); }
 }

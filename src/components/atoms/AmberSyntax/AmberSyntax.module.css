@@ -1,9 +1,9 @@
-.keyword { color: #ff955d; }
+.keyword { color: #ff812b; }
 .ident { color: #e8e4de; }
-.function { color: #a7c7ff; }
+.function { color: #419fff; }
 .type { color: #ffc96e; }
 .delimiter { color: #bbb6b1; }
-.number { color: #ff955d; }
+.number { color: #ff812b; }
 .region { color: #b7d88e; }
 
 .indent {

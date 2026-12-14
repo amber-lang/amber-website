@@ -27,3 +27,13 @@
         min-height: 3rem;
     }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .cta svg {
+        transition: transform 200ms;
+    }
+
+    .cta:hover svg {
+        transform: translateX(0.25rem);
+    }
+}
