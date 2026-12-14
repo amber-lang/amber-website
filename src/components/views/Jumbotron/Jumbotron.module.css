@@ -2,7 +2,9 @@
     position: relative;
     isolation: isolate;
     overflow: clip;
-    background: #100f0e;
+    background:
+        radial-gradient(ellipse 70% 45% at 50% 110%, #c2410c24, transparent 75%),
+        #100f0e;
 }
 
 .inner {
@@ -20,37 +22,28 @@
 }
 
 .text h1 {
-    font: 600 clamp(3.5rem, 6.45vw, 5.55rem)/1.01 var(--display);
-    letter-spacing: 0;
-    word-spacing: 0.02em;
+    font: 600 clamp(3rem, 5.6vw, 4.8rem)/1.08 var(--mono);
+    letter-spacing: -0.04em;
+    word-spacing: -0.1em;
 }
 
 .name {
     position: relative;
     display: inline-block;
-}
-
-.hat {
-    position: absolute;
-    top: -0.31em;
-    left: -0.12em;
-    width: 0.82em;
-    height: auto;
-    user-select: none;
-    transform-origin: 50% 85%;
+    font-family: var(--display);
+    font-size: 1.12em;
+    letter-spacing: 0;
 }
 
 .bash {
-    background: linear-gradient(100deg, #ffb334, #ff641d);
-    background-clip: text;
-    color: transparent;
+    color: #b5afa9;
 }
 
 .text p {
     margin-top: 1.6rem;
-    max-width: 25em;
-    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
-    line-height: 1.55;
+    max-width: 30em;
+    font: 400 clamp(0.95rem, 1.3vw, 1.1rem)/1.65 var(--mono);
+    letter-spacing: -0.01em;
     color: #c4bfbb;
     text-wrap: pretty;
 }
@@ -68,13 +61,18 @@
     align-items: center;
     justify-content: center;
     gap: 0.65rem;
-    font-size: 1rem;
-    font-weight: 550;
+    font: 550 0.95rem/1 var(--mono);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
     background: #ffffff08;
     border: 1px solid #ffffff36;
     border-radius: 0.65rem;
     padding-inline: 0.75rem;
     transition: background 160ms;
+}
+
+.parens {
+    opacity: 0.55;
 }
 
 .demo:hover {
@@ -85,8 +83,8 @@
     .inner {
         grid-template-columns: minmax(0, 1fr);
         max-width: 34rem;
-        padding-block: 4rem 6rem;
-        gap: 6rem;
+        padding-block: 5rem 4.5rem;
+        gap: 4rem;
     }
 
     .text {
@@ -97,7 +95,7 @@
     }
 
     .text h1 {
-        font-size: clamp(2.85rem, 13.3vw, 4.7rem);
+        font-size: clamp(2rem, 10vw, 3.4rem);
     }
 
     .text p {
@@ -108,13 +106,18 @@
 
 @media (max-width: 440px) {
     .inner {
-        padding-block: 3rem 4.5rem;
-        gap: 4.5rem;
+        padding-block: 4.25rem 3.75rem;
+        gap: 1.75rem;
+    }
+
+    .text p {
+        font-size: 0.9rem;
+        line-height: 1.6;
     }
 
     .actions {
         gap: 0.6rem;
-        margin: 1.5rem 0 1rem;
+        margin: 1.25rem 0 0.85rem;
     }
 
     .demo {
@@ -124,11 +127,22 @@
     }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .hat {
-        animation: settle 750ms 280ms backwards;
+/* Installing a command-line tool is a desktop task, so phones only get
+   the call to action and the docs. The amber glow moves to the top, where
+   the stacked layout starts, instead of sitting under the code example. */
+@media (max-width: 600px) {
+    .hero {
+        background:
+            radial-gradient(ellipse 90% 40% at 50% -10%, #c2410c24, transparent 75%),
+            #100f0e;
     }
 
+    .install {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
     .demo svg {
         transition: transform 200ms;
     }
@@ -136,11 +150,4 @@
     .demo:hover svg {
         transform: scale(1.2);
     }
-}
-
-@keyframes settle {
-    0% { opacity: 0; transform: translateY(-0.4em) rotate(-22deg); }
-    55% { opacity: 1; transform: translateY(0.04em) rotate(8deg); }
-    78% { transform: rotate(-4deg); }
-    100% { transform: rotate(0); }
 }

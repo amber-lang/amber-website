@@ -21,7 +21,7 @@ export default function AmberCrystal() {
 
         function animate(now: number) {
             if (now - last >= 1000 / 30) {
-                if (last) angle += Math.min(80, now - last) * Math.PI / 14000;
+                if (last) angle += Math.min(80, now - last) * Math.PI / 28000;
                 last = now;
                 draw?.(angle);
             }

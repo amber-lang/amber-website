@@ -1,0 +1,43 @@
+.snow {
+    --font: var(--font-geist-mono), monospace;
+    /* Scrolls with the page and covers only its top, down to the
+       "Supported by" section, fading out at the bottom so the flakes melt
+       away instead of hitting an edge. */
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    mask-image: linear-gradient(black 70%, transparent);
+    z-index: 50;
+    pointer-events: none;
+}
+
+.toggle {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: transparent;
+    color: #a8754c;
+    cursor: pointer;
+    transition: color 160ms, background 160ms;
+}
+
+.toggle:hover {
+    color: #c98d5b;
+    background: #ffffff0a;
+}
+
+.toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* A dark outline under the strike keeps it readable across the flake. */
+.slash {
+    stroke-width: 2.2;
+    filter: drop-shadow(0 0 1.5px #100f0e);
+}

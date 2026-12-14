@@ -38,6 +38,44 @@
     color: white;
 }
 
+.mark {
+    position: relative;
+    display: flex;
+}
+
+.hat {
+    position: absolute;
+    top: calc(-30% + 4px);
+    left: calc(12% + 6px);
+    width: 60%;
+    transform: rotate(16deg);
+    height: auto;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4));
+    pointer-events: none;
+    user-select: none;
+    transition:
+        transform 420ms cubic-bezier(0.34, 1.4, 0.64, 1),
+        opacity 260ms ease;
+}
+
+.brand:hover .hat,
+.brand:focus-visible .hat {
+    opacity: 0;
+    transform: translate(10%, -45%) rotate(34deg);
+    transition:
+        transform 380ms cubic-bezier(0.3, 0, 0.2, 1),
+        opacity 300ms ease 80ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hat,
+    .brand:hover .hat,
+    .brand:focus-visible .hat {
+        transform: rotate(16deg);
+        transition: opacity 200ms ease;
+    }
+}
+
 .github {
     gap: 0.55rem;
     padding: 0 1rem;
@@ -67,7 +105,7 @@
         margin-left: -0.6rem;
     }
 
-    .brand img {
+    .brand > .mark > img:first-child {
         width: 2.3rem;
         height: auto;
     }
@@ -77,4 +115,36 @@
         width: 2.5rem;
         padding: 0;
     }
+}
+
+/* On phones the hero's amber glow sits right under the bar. At the top of
+   the page an amber line lies over the border, brightest in the middle and
+   fading towards the edges like the glow, and it fades out over the first
+   scroll. Browsers without scroll-driven animations keep the plain line. */
+@media (max-width: 600px) {
+    /* Opaque, so browsers that tint the status bar from the bar itself
+       pick its colour rather than the glow showing through it. */
+    .nav {
+        background: #100f0e;
+    }
+}
+
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+        .nav::after {
+            content: "";
+            position: absolute;
+            inset: auto 0 -1px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #f9731666 50%, transparent);
+            pointer-events: none;
+            animation: glow-out linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 8rem;
+        }
+    }
+}
+
+@keyframes glow-out {
+    to { opacity: 0; }
 }

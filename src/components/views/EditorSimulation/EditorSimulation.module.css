@@ -32,6 +32,7 @@
     height: clamp(14rem, 26vw, 22rem);
     background: url("/wallpaper.jpg") center 30% / cover no-repeat;
     filter: brightness(1.6);
+    opacity: 0.5;
     mask-image: radial-gradient(ellipse 52% 50%, black 65%, transparent);
     pointer-events: none;
 }
@@ -196,6 +197,19 @@ button.run {
     background: linear-gradient(#ffffff0c, #ffffff04), #241e1ad9;
     border: 1px solid #ffffff24;
     box-shadow: inset 0 1px #ffffff0f, 0 12px 25px #0003;
+    position: relative;
+}
+
+.indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--width, 0);
+    height: var(--height, 0);
+    border-radius: 1.1rem;
+    background: #ffffff17;
+    transform: translate(var(--x, 0), var(--y, 0));
+    pointer-events: none;
 }
 
 .dock button {
@@ -207,6 +221,7 @@ button.run {
     border: none;
     border-radius: 1.1rem;
     background: transparent;
+    z-index: 1;
 }
 
 .dock button::after {
@@ -217,25 +232,43 @@ button.run {
     height: 0.28rem;
     border-radius: 50%;
     background: var(--accent);
-    transform: scale(0);
+    scale: 0;
+    opacity: 0;
 }
 
 .dock button:hover {
     background: #ffffff0d;
 }
 
-.dock button[aria-pressed="true"] {
-    background: #ffffff17;
+.dock button[aria-pressed="true"]:hover {
+    background: transparent;
 }
 
 .dock button[aria-pressed="true"]::after {
-    transform: scale(1);
+    scale: 1;
+    opacity: 1;
 }
 
 .dock button:last-child {
-    width: 3rem;
     margin-left: 0.5rem;
-    color: #ded5ce;
+}
+
+.split {
+    display: grid;
+}
+
+.split img {
+    grid-area: 1 / 1;
+}
+
+/* The diagonal runs from the top-left to the bottom-right corner, with a
+   hairline gap between the two halves. */
+.split img:first-child {
+    clip-path: polygon(7% 0, 100% 0, 100% 93%);
+}
+
+.split img:last-child {
+    clip-path: polygon(0 7%, 93% 100%, 0 100%);
 }
 
 .dock button:last-child::before {
@@ -270,10 +303,6 @@ button.run {
 
     .workspace[data-view="split"] .output {
         flex-basis: 13em;
-    }
-
-    .dock svg {
-        transform: rotate(90deg);
     }
 
     .bar, .code, .output {
@@ -322,20 +351,46 @@ button.run {
         animation: pulse 1.15s ease-in-out infinite alternate;
     }
 
-    .dock button, .dock button::after, .dock img, .call, .run {
+    .call, .run {
         transition: transform 240ms cubic-bezier(.2,1.45,.4,1), background 200ms, border-color 200ms;
     }
 
-    .dock button:hover img {
-        transform: translateY(-0.4rem) scale(1.12);
-    }
-
-    .dock button:active, .call:active, .run:active {
+    .call:active, .run:active {
         transform: scale(0.94);
     }
 
+    /* Hover lift, press and bounce use separate properties (translate,
+       scale and transform), so they combine instead of cutting each
+       other off and snapping when one of them ends. */
+    .dock button {
+        transition: background 320ms ease, scale 260ms cubic-bezier(.3,1.5,.5,1);
+    }
+
+    .dock button:active {
+        scale: 0.94;
+        transition-duration: 320ms, 120ms;
+    }
+
+    .dock img {
+        transition: translate 460ms cubic-bezier(.3,1.35,.5,1), scale 460ms cubic-bezier(.3,1.35,.5,1);
+        will-change: translate, scale, transform;
+    }
+
+    .dock button:hover img {
+        translate: 0 -0.4rem;
+        scale: 1.1;
+    }
+
+    .dock button::after {
+        transition: scale 380ms cubic-bezier(.3,1.6,.5,1), opacity 240ms ease;
+    }
+
     .dock button[aria-pressed="true"] img {
-        animation: bounce 500ms ease;
+        animation: bounce 640ms cubic-bezier(.33,0,.25,1);
+    }
+
+    .indicator[data-ready] {
+        transition: transform 460ms cubic-bezier(.3,1.25,.5,1), width 460ms cubic-bezier(.3,1.25,.5,1);
     }
 }
 
@@ -348,7 +403,8 @@ button.run {
 }
 
 @keyframes bounce {
-    35% { transform: translateY(-0.75rem) scale(1.06); }
-    65% { transform: translateY(0.12rem) scale(0.96); }
-    82% { transform: translateY(-0.14rem); }
+    0%, 100% { transform: none; }
+    32% { transform: translateY(-0.7rem) scale(1.05); }
+    58% { transform: translateY(0.08rem) scale(0.97); }
+    78% { transform: translateY(-0.12rem); }
 }

@@ -1,10 +1,10 @@
 .keyword { color: #ff812b; }
 .ident { color: #e8e4de; }
-.function { color: #419fff; }
+.function { color: #2f86ff; }
 .type { color: #ffc96e; }
 .delimiter { color: #bbb6b1; }
 .number { color: #ff812b; }
-.region { color: #b7d88e; }
+.region { color: #c4dc62; }
 
 .indent {
     margin-left: 4ch;

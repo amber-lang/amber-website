@@ -7,11 +7,12 @@ export default function CompetitionAward() {
     return (
         <section className={styles.section}>
             <div className={styles.details}>
-                <h2>First place for the best bachelor’s thesis in computer science</h2>
+                <h2>
+                    <a href="https://ii.uni.wroc.pl/instytut/aktualnosci/578">
+                        First place for the best bachelor’s thesis in computer science
+                    </a>
+                </h2>
                 <Image className={styles.logo} src={imageUniversityWroclaw} alt="Uniwersytet Wrocławski" />
-                <a href="https://ii.uni.wroc.pl/instytut/aktualnosci/578">
-                    Read about the award <span aria-hidden="true">↗</span>
-                </a>
             </div>
             <figure>
                 <Image
@@ -20,7 +21,9 @@ export default function CompetitionAward() {
                     placeholder="blur"
                     sizes="(max-width: 760px) 90vw, (max-width: 1330px) 44vw, 580px"
                 />
-                <figcaption>Paweł Karaś · Project founder</figcaption>
+                <figcaption>
+                    <a className={styles.author} href="https://github.com/Ph0enixKM">Paweł Karaś</a> · Project founder
+                </figcaption>
             </figure>
         </section>
     );

@@ -54,9 +54,16 @@ export function crystalRenderer(ctx: CanvasRenderingContext2D) {
                     const y = screenY / scale;
                     // The tip travels less than the wide base during a turn.
                     const travel = angle * depth * Math.min(y / shoulder, 1);
-                    const start = (row * 47 - Math.round(travel / step)) % source.length;
-                    for (let col = -cols; col <= cols; col++) {
-                        const x = col * step;
+                    // Glyphs glide between grid cells instead of jumping a
+                    // whole character; the text shifts once a glyph has moved
+                    // a full cell, keeping the stream continuous.
+                    const shift = travel / step;
+                    const whole = Math.floor(shift);
+                    const offset = shift - whole;
+                    // Wrap into range so the stream never runs out after many turns.
+                    const start = ((row * 47 - whole) % source.length + source.length) % source.length;
+                    for (let col = -cols - 1; col <= cols; col++) {
+                        const x = (col + offset) * step;
                         // Inverse of the face's orthographic projection after yaw and pitch.
                         const v = (cos * y - sin * sinPitch * x + z * sinPitch) / facing;
                         if (v < 0 || (v < shoulder) !== crown) continue;
@@ -69,7 +76,7 @@ export function crystalRenderer(ctx: CanvasRenderingContext2D) {
                         const shade = tone + (rim ? 1 : 0) + (lit ? 2 + 3 * reflection : 0);
                         ctx.fillStyle = palette[Math.round(Math.max(0, Math.min(8, shade)) * 20)];
                         const char = source[(start + col + 2 * source.length) % source.length];
-                        ctx.fillText(rim && char === " " ? "." : char, width / 2 + col * cell, screenY);
+                        ctx.fillText(rim && char === " " ? "." : char, width / 2 + (col + offset) * cell, screenY);
                     }
                 }
             }

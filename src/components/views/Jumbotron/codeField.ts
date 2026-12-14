@@ -20,14 +20,22 @@ const alternatives: Record<string, string[]> = {
     "*": ["+", "-"],
 };
 
-const stream = programs.join("\n").replace(/return (.+)/g, "return ($1)").replace(/\s+/g, " ") + " ";
-const tokens = Array.from(stream.matchAll(/("[^"]*"|\w+|\S)( ?)/g), ([, word, space]) => {
-    const choices = [word, ...(alternatives[word] ?? [])];
-    const width = Math.max(...choices.map(choice => choice.length));
-    return { choices, width, advance: width + space.length };
+// Every source line is a phrase that is shown or hidden as a whole, so the
+// words that remain around the opening still read as real amber code.
+const lines = programs.join("\n").replace(/return (.+)/g, "return ($1)")
+    .split("\n").map(line => line.trim()).filter(Boolean);
+const tokens = lines.flatMap((text, phrase) => {
+    const words = Array.from(text.matchAll(/("[^"]*"|\w+|\S)( ?)/g));
+    return words.map(([, word, space], i) => {
+        const choices = [word, ...(alternatives[word] ?? [])];
+        const width = Math.max(...choices.map(choice => choice.length));
+        // Lines are joined by a single space.
+        const gap = i === words.length - 1 ? 1 : space.length;
+        return { choices, width, advance: width + gap, phrase };
+    });
 });
 
-type Slot = { x: number; y: number; token: typeof tokens[number]; index: number };
+type Slot = { x: number; y: number; token: typeof tokens[number]; index: number; density: number };
 
 // Measure the rendered lines, including wrapped headings and the seasonal hat.
 function contentRects(copy: HTMLElement, snippet: HTMLPreElement) {
@@ -39,21 +47,19 @@ function contentRects(copy: HTMLElement, snippet: HTMLPreElement) {
     });
     const button = snippet.parentElement?.querySelector("button");
     if (button) rects.push(button.getBoundingClientRect());
-    return rects;
+    // Hidden elements (e.g. the installer on phones) report an empty box at
+    // the page origin, which would stretch the opening to the corner.
+    return rects.filter(rect => rect.width > 0 && rect.height > 0);
 }
 
-// Take a single span across both columns. Nearby lines round the outline
-// above and below each element, without painting a mask over the code.
-function opening(rects: DOMRect[], y: number, line: number, cell: number) {
-    let left = Infinity;
-    let right = -Infinity;
-    for (const rect of rects) {
-        const distance = Math.max(0, rect.top - y, y - rect.bottom) / line;
-        const inset = cell * (12 * Math.max(0, distance - 0.7) ** 2 - 2);
-        left = Math.min(left, rect.left + inset);
-        right = Math.max(right, rect.right - inset);
-    }
-    return { left, right };
+// One rectangle around all content, padded by a few cells and lines.
+function opening(rects: DOMRect[], line: number, cell: number) {
+    return {
+        left: Math.min(...rects.map(rect => rect.left)) - 4 * cell,
+        right: Math.max(...rects.map(rect => rect.right)) + 4 * cell,
+        top: Math.min(...rects.map(rect => rect.top)) - line,
+        bottom: Math.max(...rects.map(rect => rect.bottom)) + line,
+    };
 }
 
 // Keep the decorative grid aligned to the real, selectable program even
@@ -69,8 +75,10 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
     let cell = 0;
     let line = 0;
 
-    const paint = ({ x, y, token, index }: Slot) => {
-        ctx.globalAlpha = 0.1 + 0.14 * Math.random();
+    // Behind the content the code is a faint 4% texture; away from it the
+    // opacity rises to the flickering 10-24% of the open field.
+    const paint = ({ x, y, token, index, density }: Slot) => {
+        ctx.globalAlpha = 0.04 + (0.06 + 0.14 * Math.random()) * density;
         ctx.fillText(token.choices[index], x, y + line / 2);
     };
 
@@ -91,25 +99,46 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
 
         const left = code.left - bounds.left;
         const top = code.top - bounds.top;
-        const rects = contentRects(copy, snippet);
+        const hole = opening(contentRects(copy, snippet), line, cell);
         const first = -Math.floor(left / cell);
         const end = Math.floor((bounds.width - left) / cell);
         const firstRow = -Math.floor(top / line);
+        // The same fade width on both sides (and on top and bottom), so
+        // the opening thins out evenly instead of following each margin.
+        const fadeX = Math.max(cell, Math.min(hole.left - bounds.left, bounds.right - hole.right));
+        const fadeY = Math.max(line, Math.min(hole.top - bounds.top, bounds.bottom - hole.bottom));
         for (let row = firstRow; top + (row + 1) * line <= bounds.height; row++) {
             const y = top + row * line;
-            const gap = opening(rects, bounds.top + y + line / 2, line, cell);
-            const from = Math.floor((gap.left - code.left) / cell);
-            const to = Math.ceil((gap.right - code.left) / cell);
-            let cursor = (row - firstRow) * 17;
+            const middle = bounds.top + y + line / 2;
+            const dy = Math.max(hole.top - middle, middle - hole.bottom, 0) / fadeY;
+            // Lay the row out first, grouped into phrases.
+            const phrases: { col: number; token: typeof tokens[number]; density: number }[][] = [];
+            let index = (row - firstRow) * 17;
             let col = first;
-            while (col < end) {
-                const token = tokens[cursor++ % tokens.length];
-                if (from < to && col < to && col + token.width > from) col = to;
+            while (true) {
+                const token = tokens[index++ % tokens.length];
                 if (col + token.width > end) break;
-                const slot = { x: left + col * cell, y, token, index: 0 };
-                paint(slot);
-                if (token.choices.length > 1) animated.push(slot);
+                const start = bounds.left + left + col * cell;
+                const stop = start + token.width * cell;
+                const dx = Math.max(hole.left - stop, start - hole.right, 0) / fadeX;
+                // Rises quickly away from the hole, then levels off towards solid.
+                const density = Math.min(1, Math.sqrt(Math.max(dx, dy) * 1.1));
+                const last = phrases.at(-1);
+                const item = { col, token, density };
+                if (last && last[0].token.phrase === token.phrase) last.push(item);
+                else phrases.push([item]);
                 col += token.advance;
+            }
+
+            // Every phrase is drawn; a whole phrase shares one opacity so it
+            // fades as a unit towards the content instead of word by word.
+            for (const phrase of phrases) {
+                const density = Math.min(...phrase.map(item => item.density));
+                for (const { col, token } of phrase) {
+                    const slot = { x: left + col * cell, y, token, index: 0, density };
+                    paint(slot);
+                    if (token.choices.length > 1) animated.push(slot);
+                }
             }
         }
     };

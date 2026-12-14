@@ -34,7 +34,7 @@
 
 @media (max-width: 850px) {
     .example {
-        font-size: clamp(0.82rem, 4vw, 1.2rem);
+        font-size: clamp(0.78rem, 3.5vw, 1.1rem);
     }
 }
 

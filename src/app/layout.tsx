@@ -1,8 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from 'geist/font/sans';
 import "cal-sans";
 import "./globals.css";
+
+// Phone browsers tint the status bar with this; match the navigation bar
+// so the hero's amber glow does not spill above it.
+export const viewport: Viewport = {
+  themeColor: "#100f0e",
+};
 
 export const metadata: Metadata = {
   title: "amber",

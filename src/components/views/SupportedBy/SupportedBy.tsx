@@ -27,7 +27,7 @@ const logos = [
 
 export default function SupportedBy() {
     return (
-        <div className={styles.container}>
+        <div className={styles.container} data-snow-limit>
             <div className={styles.banner}>
                 <div className={styles.title}>
                     <h2>Supported by</h2>
