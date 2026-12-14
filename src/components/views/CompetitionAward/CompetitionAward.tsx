@@ -2,42 +2,27 @@ import Image from "next/image";
 import styles from "./CompetitionAward.module.css";
 import imageUniversityWroclaw from "@/../public/university-wroclaw.svg";
 import imagePawelKaras from "@/../public/photos/pawel-karas.jpeg";
-import Link from "next/link";
 
 export default function CompetitionAward() {
-    return <div className={styles.section}>
-        <h1 className={styles.title}>#1 Award winning project of 2024</h1>
-        <div className={styles.container}>
-            <div className={styles.left}>
-                <div className={styles.headline}>
-                    <Link href="https://ii.uni.wroc.pl/instytut/aktualnosci/578">
-                        The best Engineering Project in Technology at Wrocław University
-                    </Link>
-                </div>
-                <div className={styles.logo}>
-                    <Image
-                        src={imageUniversityWroclaw}
-                        alt="Logo of Wroclaw University"
-                    />
-                </div>
+    return (
+        <section className={styles.section}>
+            <div className={styles.details}>
+                <p>University of Wrocław · 2024</p>
+                <h2>Best Engineering Project in Technology</h2>
+                <Image className={styles.logo} src={imageUniversityWroclaw} alt="Uniwersytet Wrocławski" />
+                <a href="https://ii.uni.wroc.pl/instytut/aktualnosci/578">
+                    Read about the award <span aria-hidden="true">↗</span>
+                </a>
             </div>
-            <div className={styles.right}>
-                <div className={styles.image}>
-                    <Image
-                        src={imagePawelKaras}
-                        alt="Paweł Karaś - Project Founder"
-                        placeholder="blur"
-                        style={{
-                            maxWidth: "100%",
-                            height: "auto",
-                            borderRadius: "1rem"
-                        }}
-                    />
-                </div>
-                <div className={styles.caption}>
-                    Paweł Karaś - Project Founder
-                </div>
-            </div>
-        </div>
-    </div>
+            <figure>
+                <Image
+                    src={imagePawelKaras}
+                    alt="Paweł Karaś presenting in a lecture hall"
+                    placeholder="blur"
+                    sizes="(max-width: 760px) 90vw, (max-width: 1330px) 44vw, 580px"
+                />
+                <figcaption>Paweł Karaś · Project founder</figcaption>
+            </figure>
+        </section>
+    );
 }

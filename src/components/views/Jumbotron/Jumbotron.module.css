@@ -1,202 +1,128 @@
-.jumbotron {
-    display: flex;
-    flex-direction: row;
+.hero {
     position: relative;
-    max-width: 100rem;
-    margin-left: auto;
-    margin-right: auto;
-    overflow: hidden;
-    padding-bottom: 4rem;
+    isolation: isolate;
+    overflow: clip;
+    background:
+        radial-gradient(ellipse 32% 52% at 94% 58%, #b3430a48, transparent),
+        radial-gradient(ellipse 50% 30% at 69% 86%, #f75c002b, transparent),
+        linear-gradient(115deg, #100f0e 33%, #1c120f);
+}
+
+.waves {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.inner {
+    width: var(--content);
+    margin: auto;
+    padding-block: clamp(5rem, 7.7vw, 8rem);
+    display: grid;
+    grid-template-columns: 0.95fr 1fr;
+    align-items: center;
+    gap: 5%;
+}
+
+.text {
+    min-width: 0;
+}
+
+.text h1 {
+    font: 600 clamp(3.5rem, 6.45vw, 5.55rem)/1.01 var(--display);
+    letter-spacing: 0;
+    word-spacing: 0.02em;
+}
+
+.text h1 span {
+    background: linear-gradient(100deg, #ffb334, #ff641d);
+    background-clip: text;
+    color: transparent;
+}
+
+.text p {
+    margin-top: 1.6rem;
+    max-width: 25em;
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    line-height: 1.55;
+    color: #c4bfbb;
+    text-wrap: pretty;
+}
+
+.actions {
+    display: grid;
+    width: min(100%, 20.75rem);
+    grid-template-columns: 1.1fr 1fr;
+    gap: 0.9rem;
+    margin: 2rem 0 1.25rem;
+}
+
+.demo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    font-size: 1rem;
+    font-weight: 550;
+    background: #ffffff08;
+    border: 1px solid #ffffff36;
+    border-radius: 0.65rem;
+    padding-inline: 0.75rem;
+    transition: background 160ms;
+}
+
+.demo:hover {
+    background: #ffffff14;
+}
+
+@media (max-width: 850px) {
+    .inner {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 34rem;
+        padding-block: 4rem;
+        gap: 3rem;
+    }
 
     .text {
-        display: inline-block;
-        flex: 1;
-        margin-left: 4rem;
-        margin-top: 4rem;
-
-        .heading {
-            width: 30rem;
-            position: relative;
-            margin-bottom: 0.75rem;
-            height: 3rem;
-            user-select: none;
-        }
-
-        .subheading {
-            font-size: 2rem;
-            font-weight: 100;
-            opacity: 0.7;
-            width: 30rem;
-        }
-
-        .paragraph {
-            margin-top: 1.5rem;
-            font-size: 1.2rem;
-            line-height: 1.5rem;
-            font-weight: 100;
-            width: 500px
-        }
-
-        .cta {
-            margin-top: 2.75rem;
-        }
-    }
-
-    .image {
-        display: inline-block;
-        flex: 1;
-
-        .card {
-            width: 55vw;
-            max-width: 55rem;
-            height: 30rem;
-            margin: 8.5rem 0 0 6rem;
-            text-align: left;
-            position: relative;
-
-            border-width: 1pt;
-            border-style: solid;
-            border-right: 0pt;
-            border-radius: 2rem;
-            border-top-right-radius: 0;
-            border: double 1pt transparent;
-            /* This transforms padding + border to a border gradient */
-            background-image:
-                radial-gradient(ellipse 90% 70% at 40% top, #49423f, #211f1d 50%, var(--bg)),
-                radial-gradient(ellipse at 40% top, white, var(--bg) 70%);
-            background-origin: border-box;
-            background-clip: content-box, border-box;
-
-            .code {
-                position: relative;
-                z-index: 0;
-                margin: 3rem;
-                margin-top: 4rem;
-                background-size: contain;
-                background-repeat: no-repeat;
-                /* background-image: url("/jumbotron-sample-code.svg"); */
-                width: 55vw;
-                max-width: 55rem;
-                height: 30rem;
-            }
-
-            &::before {
-                content: '';
-                display: inline-block;
-                position: absolute;
-                width: inherit;
-                max-width: 55rem;
-                height: inherit;
-                background: linear-gradient(
-                    180deg,
-                    transparent 30%,
-                    color-mix(in srgb, #160f0ccc, transparent 30%),
-                    #160f0c 90%
-                );
-                top: 0;
-                z-index: 5;
-                border-radius: inherit;
-            }
-
-            &::after {
-                content: '';
-                display: inline-block;
-                position: absolute;
-                width: inherit;
-                max-width: 55rem;
-                height: calc(100% + 2rem);
-                background: linear-gradient(90deg, transparent 50%, var(--bg));
-                top: -2rem;
-                border-radius: inherit;
-            }
-        }
-    }
-}
-
-@media screen and (max-width: 800px) {
-    .jumbotron {
+        display: flex;
         flex-direction: column;
-        padding-bottom: 0rem;
+        align-items: center;
+        text-align: center;
+    }
 
-        .text {
-            text-align: center;
-            margin-left: 0;
+    .text h1 {
+        font-size: clamp(2.85rem, 13.3vw, 4.7rem);
+    }
 
-            .heading {
-                height: 3.75rem;
-                width: auto;
-            }
+    .text p {
+        margin-top: 1.2rem;
+        text-wrap: balance;
+    }
 
-            .subheading {
-                font-size: 2rem;
-                width: auto;
-                margin-left: 2rem;
-                margin-right: 2rem;
-                word-spacing: inherit;
-            }
-
-            .paragraph {
-                width: auto;
-                margin-left: 4rem;
-                margin-right: 4rem;
-            }
-        }
-
-        .image .card {
-            width: 100vw;
-            height: 20rem;
-            margin-top: 3rem;
-            margin-left: 2rem;
-
-            .code {
-                width: 100vw;
-                margin: 2rem;
-                margin-top: 2.5rem;
-            }
-        }
+    .waves {
+        top: auto;
+        width: 175%;
+        left: -60%;
+        height: 60%;
     }
 }
 
-@media screen and (max-width: 500px) {
-    .jumbotron {
-        .text {
-            .subheading {
-                font-size: 1.5rem;
-            }
-        }
+@media (max-width: 440px) {
+    .inner {
+        padding-block: 3rem;
+        gap: 2.5rem;
     }
-}
 
-@media screen and (max-width: 420px) {
-    .jumbotron {
-        .text {
-            .heading {
-                height: 3rem;
-            }
+    .actions {
+        gap: 0.6rem;
+        margin: 1.5rem 0 1rem;
+    }
 
-            .subheading {
-                font-size: 1.25rem;
-                line-height: 1.5rem;
-                margin: 0rem;
-            }
-
-            .paragraph {
-                font-size: 1rem;
-                line-height: 1.25rem;
-                margin-top: 0.75rem;
-                margin-left: 2rem;
-                margin-right: 2rem;
-            }
-
-            .cta {
-                margin: auto;
-                margin-top: 1rem;
-            }
-        }
-
-        .image .card .code {
-            margin: 1.5rem;
-            margin-top: 2rem;
-        }
+    .demo {
+        gap: 0.45rem;
+        font-size: 0.925rem;
+        padding-inline: 0.85rem;
     }
 }

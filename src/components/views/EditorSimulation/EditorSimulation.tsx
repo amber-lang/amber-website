@@ -1,186 +1,131 @@
-'use client'
+"use client";
 
 import {
-    Array,
+    Array as AmberArray,
     Builtin,
     Failed,
     FunctionCall,
     FunctionInit,
-    Import,
     Loop,
     Region,
-    Type,
     VariableGet,
     VariableInit,
-    VariableSet
 } from "@/components/atoms/AmberSyntax/AmberSyntax";
-import citiesMap from "./cities.json";
-import { MouseEvent, ReactNode, useEffect, useRef, useState } from "react";
-import styles from "./EditorSimulation.module.css";
 import Image from "next/image";
-import iconAmberFile from "@/../public/icons/amber-file.svg";
-import iconTerminal from "@/../public/icons/terminal.svg";
+import { useEffect, useRef, useState } from "react";
+import citiesMap from "./cities.json";
+import styles from "./EditorSimulation.module.css";
 
-const getShellPromptCode = () => (
-    <>
-        <span className={styles.primary}>amber </span>
-        <span className={styles.secondary}>run </span>
-        script.ab
-        <br />
-    </>
-);
+function getNewCities() {
+    const cities = [...citiesMap.cities];
+    return Array.from({ length: 3 }, () => cities.splice(Math.floor(Math.random() * cities.length), 1)[0]);
+}
 
-const getNewCities = () => {
-    const cities = citiesMap.cities;
-    const newCities = [];
-    for (let i = 0; i < 3; i++) {
-        const randomIndex = Math.floor(Math.random() * cities.length);
-        newCities.push(cities[randomIndex]);
+async function getWeather(city: string) {
+    try {
+        const response = await fetch(`https://wttr.is/${encodeURIComponent(city)}?format=3&AT`, {
+            signal: AbortSignal.timeout(10000),
+        });
+        if (!response.ok || !response.headers.get("content-type")?.includes("text/plain")) {
+            throw new Error("Weather unavailable");
+        }
+        return (await response.text()).trim();
+    } catch {
+        return `No weather for ${city}`;
     }
-    return newCities;
+}
+
+function WeatherScript({ cities }: { cities: string[] }) {
+    return (
+        <div className={styles.code}>
+            <FunctionInit name="get_weather" args={[{ name: "cities", type: "[Text]" }]} returnType="Null">
+                <Loop variable="city" iterable="cities">
+                    <VariableInit name="url" isConst>
+                        <Region text={['"https://wttr.is/', '?format=3&AT"']} inter={[<VariableGet name="city" key="city" />]} />
+                    </VariableInit>
+                    <VariableInit name="result" isConst>
+                        <Region text={['$ curl -fsS "', '" $']} inter={[<VariableGet name="url" key="url" />]} />
+                        <Failed>
+                            <FunctionCall name="echo">
+                                <Region text={['"No weather for ', '"']} inter={[<VariableGet name="city" key="city" />]} />
+                            </FunctionCall>
+                            <Builtin name="continue" />
+                        </Failed>
+                    </VariableInit>
+                    <FunctionCall name="echo">
+                        <VariableGet name="result" />
+                    </FunctionCall>
+                </Loop>
+            </FunctionInit>
+            <div className={styles.call}>
+                <FunctionCall name="get_weather">
+                    <AmberArray>
+                        {cities.map(city => <Region text={[`"${city}"`]} key={city} />)}
+                    </AmberArray>
+                </FunctionCall>
+            </div>
+        </div>
+    );
 }
 
 export default function EditorSimulation() {
-    const [isTermOpen, setIsTermOpen] = useState(false);
-    const [shellCode, setShellCode] = useState<ReactNode[]>([]);
-    const [inputValues, setInputValues] = useState<string[]>([]);
-    const [isRunning, setIsRunning] = useState<boolean>(false);
-    const outputRef = useRef<HTMLDivElement>(null);
+    const [cities, setCities] = useState(["Warsaw", "London", "Tokyo"]);
+    const [history, setHistory] = useState<string[]>([]);
+    const [isRunning, setIsRunning] = useState(false);
+    const output = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        setInputValues(getNewCities());
-    }, [])
+        if (output.current) output.current.scrollTop = output.current.scrollHeight;
+    }, [history, isRunning]);
 
-    const getWeather = async (input: string[]) => {
-        setShellCode((prev) => [
-            ...prev,
-            <>
-                <div className={styles.loading} />
-            </>,
-        ]);
-        const temperatures: React.ReactNode[] = [];
-        for (const city of input) {
-            try {
-                const res = await fetch(`https://wttr.is/${encodeURIComponent(city)}?format=3&AT`);
-                if (!res.ok) throw new Error(`Weather request failed with status ${res.status}`);
-
-                const contentType = res.headers.get("content-type");
-                if (!contentType?.includes("text/plain")) {
-                    throw new Error(`Unexpected weather response type: ${contentType}`);
-                }
-
-                const result = await res.text();
-                temperatures.push(<div>{result}</div>);
-            } catch {
-                temperatures.push(<div>Error: Failed to get weather for {city}</div>);
-            }
-        }
-        setShellCode((prev) => [
-            ...prev.slice(0, prev.length - 1),
-            <>
-                {temperatures}
-                <span className={styles.prompt}>$ </span>
-            </>,
-        ]);
-    }
-
-    const runScript = async (event: MouseEvent<HTMLDivElement>) => {
-        event.stopPropagation();
+    async function runScript() {
         if (isRunning) return;
         setIsRunning(true);
-        setIsTermOpen(true);
-        setShellCode((prev) => [...prev, getShellPromptCode()]);
-        await getWeather(inputValues);
-        setInputValues(getNewCities());
+        const input = history.length ? getNewCities() : cities;
+        setCities(input);
+        const results = await Promise.all(input.map(getWeather));
+        setHistory(prev => [...prev, results.join("\n")]);
         setIsRunning(false);
-    };
+    }
 
-    return <>
-        <h1 className={styles.title}>See it in action</h1>
-        <div className={[styles.container, isTermOpen && styles['term-open']].filter(Boolean).join(' ')}>
-            <div className={styles.apps}>
-                <div className={styles.editor}  onClick={() => setIsTermOpen(false)}>
-                    <div className={styles.code}>
-                        <Import functions={["join"]} from="std/text" />
-                        <br />
-                        <FunctionInit
-                            name="get_weather"
-                            args={[{ name: "cities", type: "[Text]" }]}
-                            returnType="Null"
-                        >
-                            <VariableInit name="temperatures">
-                                <Type text="[Text]" />
-                            </VariableInit>
-                            <Loop variable="city" iterable="cities">
-                                <VariableInit name="result" isConst>
-                                    <Region
-                                        text={[
-                                            '$ curl -s "https://wttr.is/',
-                                            '?format=3&AT" $',
-                                        ]}
-                                        inter={[<VariableGet name="city" key="city" />]}
-                                    />
-                                    <Failed>
-                                        <Builtin name="echo">
-                                            <Region
-                                                text={['"Error: Failed to get weather for ', '"']}
-                                                inter={[<VariableGet name="city" key="city" />]}
-                                            />
-                                        </Builtin>
-                                        <Builtin name="continue" />
-                                    </Failed>
-                                </VariableInit>
-                                <VariableSet name="temperatures" op="+=">
-                                    <Array>
-                                        <VariableGet name="result" />
-                                    </Array>
-                                </VariableSet>
-                            </Loop>
-                            <Builtin name="return">
-                                <VariableGet name="temperatures" />
-                            </Builtin>
-                        </FunctionInit>
+    return (
+        <section id="demo" className={styles.demo}>
+            <h2>See it in action</h2>
+            <p>Run the script to check the weather in three cities.</p>
+            <div className={styles.workspace}>
+                <div className={styles.editor}>
+                    <div className={styles.bar}>
+                        <Image src="/amber-logo.svg" width={20} height={20} alt="" />
+                        weather.ab
                     </div>
-                    <div className={[styles.run, isRunning && styles.running].join(' ')} onClick={(event) => runScript(event)}>
-                        <FunctionCall name="get_weather">
-                            <Array>
-                                {inputValues.map((city, i) => (
-                                    <Region text={[`"${city}"`]} key={i} />
-                                ))}
-                            </Array>
-                        </FunctionCall>
-                    </div>
+                    <WeatherScript cities={cities} />
                 </div>
-                <div className={styles.terminal} onClick={() => setIsTermOpen(true)}>
-                    <div className={styles.output} ref={outputRef}>
-                        {shellCode.length === 0 ? <>
-                            <span className={styles.prompt}>$ </span>
-                            <i>Click: </i>
-                            <div className={styles.button} onClick={(event) => runScript(event)}>
-                                <FunctionCall name="get_weather">
-                                    <Array>
-                                        {inputValues.map((city, i) => (
-                                            <Region text={[`"${city}"`]} key={i} />
-                                        ))}
-                                    </Array>
-                                </FunctionCall>
+                <div className={styles.terminal}>
+                    <div className={styles.bar}>
+                        <span aria-hidden="true">&gt;_</span> Terminal
+                        <button className={styles.run} type="button" onClick={runScript} disabled={isRunning}>
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                                <path d="M2 0 12 6 2 12Z" />
+                            </svg>
+                            {isRunning ? "Running…" : "Run"}
+                        </button>
+                    </div>
+                    <div className={styles.output} ref={output} role="log" tabIndex={0} aria-label="Weather script output">
+                        {history.map((result, i) => (
+                            <div key={i}>
+                                <span>$</span> amber run weather.ab
+                                <div>{result}</div>
                             </div>
-                            <i> to run the function </i>
-                        </> : <>
-                            <span className={styles.prompt}>$ </span>
-                            {shellCode}
-                        </>}
+                        ))}
+                        {isRunning || !history.length ? (
+                            <div>
+                                <span>$</span> amber run weather.ab
+                                {isRunning && <div>Fetching weather…</div>}
+                            </div>
+                        ) : <span>$</span>}
                     </div>
                 </div>
             </div>
-            <div className={styles.dock}>
-                <div className={[styles.icon, !isTermOpen && styles.selected].join(' ')} onClick={() => setIsTermOpen(false)}>
-                    <Image src={iconAmberFile} alt="Amber File Icon" style={{ width: '100%', height: '100%' }} />
-                </div>
-                <div className={[styles.icon, isTermOpen && styles.selected].join(' ')} onClick={() => setIsTermOpen(true)}>
-                    <Image src={iconTerminal} alt="Terminal Icon" style={{ width: '100%', height: '100%' }} />
-                </div>
-            </div>
-        </div>
-    </>;
+        </section>
+    );
 }

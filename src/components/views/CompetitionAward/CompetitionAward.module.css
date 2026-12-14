@@ -1,149 +1,59 @@
-
 .section {
-    --bg: #281C17;
-    --fg: #fff;
-    --primary: #FF6104;
-    margin-top: 4rem;
-    padding: 4rem 0;
-    background: var(--bg);
-
-    .title {
-        text-align: center;
-        max-width: 80rem;
-        font-family: "Cal Sans";
-        letter-spacing: 1px;
-        font-size: 3rem;
-        margin: 0 auto 1rem auto;
-        background-color: white;
-        /* background: linear-gradient(90deg, var(--fg) 0%, var(--fg) 50%, var(--bg) 100%); */
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    .container {
-        display: flex;
-        margin: 0 auto;
-        max-width: 80rem;
-        padding: 0 4rem;
-        margin-top: 3rem;
-
-        .left {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: right;
-            justify-items: right;
-            text-align: right;
-
-            .headline {
-                max-width: 80rem;
-                font-family: "Cal Sans";
-                letter-spacing: 1px;
-                font-size: 2rem;
-                margin: 0 auto 1rem auto;
-                color: #FF6104;
-                cursor: pointer;
-
-                &:hover {
-                    text-decoration: underline;
-                }
-            }
-
-            .logo {
-                display: inline-block;
-                margin-top: 1rem;
-
-                & > * {
-                    width: auto;
-                    height: 4rem;
-                }
-            }
-        }
-
-        .right {
-            flex: 1;
-            padding-left: 2rem;
-
-            .caption {
-                margin-top: 0.5rem;
-                text-align: right;
-                font-style: italic;
-                opacity: 0.7;
-            }
-        }
-    }
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    gap: 7%;
+    width: var(--content);
+    margin: var(--spacing) auto;
 }
 
-@media screen and (max-width: 900px) {
-    .section {
-        .title {
-            padding: 0 4rem;
-            font-size: 2rem;
-        }
-
-        .container {
-            flex-direction: column;
-
-            .left {
-                text-align: left;
-
-                .headline {
-                    font-size: 2rem;
-                }
-
-                .logo {
-                    margin-top: 1rem;
-                    text-align: right;
-
-                    & > * {
-                        width: auto;
-                        height: 3rem;
-                    }
-                }
-            }
-
-            .right {
-                padding-left: 0;
-                margin-top: 1rem;
-            }
-        }
-    }
+.details p {
+    margin-bottom: 1.2rem;
+    color: var(--accent);
+    font: 500 0.875rem/1.6 var(--mono);
 }
 
-@media screen and (max-width: 500px) {
+.details h2 {
+    font-size: clamp(2.2rem, 3.7vw, 3.25rem);
+    text-wrap: balance;
+}
+
+.logo {
+    display: block;
+    margin-block: 1.75rem;
+    height: 3rem;
+    width: auto;
+    opacity: 0.8;
+}
+
+.details a {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 550;
+}
+
+.details a:hover, .details span {
+    color: var(--accent);
+}
+
+.section figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+}
+
+.section figcaption {
+    color: var(--muted);
+    margin-top: 0.7rem;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
     .section {
-        .title {
-            padding: 0 4rem;
-            font-size: 2rem;
-        }
-
-        .container {
-            flex-direction: column;
-            padding-left: 1rem;
-            padding-right: 1rem;
-
-            .left {
-                text-align: left;
-
-                .headline {
-                    font-size: 1.5rem;
-                }
-
-                .logo {
-                    margin-top: 0rem;
-                    text-align: right;
-
-                    & > * {
-                        width: auto;
-                        height: 2rem;
-                    }
-                }
-            }
-
-            .right {
-                padding-left: 0;
-                margin-top: 1rem;
-            }
-        }
+        grid-template-columns: 100%;
+        gap: 1.75rem;
     }
 }

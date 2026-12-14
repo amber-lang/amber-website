@@ -1,70 +1,61 @@
 .container {
-    margin-top: -2rem;
-    padding-bottom: 8rem;
+    border-block: 1px solid var(--line);
+    background: #ffffff02;
+}
 
+.banner, .logos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(2rem, 5vw, 5.5rem);
+}
+
+.banner {
+    width: var(--content);
+    margin: auto;
+    padding-block: 2.25rem;
+}
+
+.title h2 {
+    color: #a9a39f;
+    font: 500 0.78rem var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.115em;
+}
+
+.logos img {
+    display: block;
+    height: clamp(2.1rem, 3.25vw, 2.8rem);
+    width: auto;
+    filter: grayscale(1);
+    opacity: 0.72;
+    transition: opacity 160ms;
+}
+
+.logos a:last-child img {
+    height: clamp(1.7rem, 2.5vw, 2.15rem);
+}
+
+.logos a:hover img {
+    opacity: 1;
+}
+
+@media (max-width: 800px) {
     .banner {
-        display: flex;
         flex-direction: column;
-        align-items: center;
-        gap: 1.5rem;
-        padding: 2rem;
-        background-color: color-mix(in srgb, var(--bg), black 25%);
-
-    }
-
-    .title {
-        & h2 {
-            font-family: "Cal Sans";
-            font-weight: 600;
-            font-size: 1.5rem;
-            letter-spacing: 0.05em;
-            color: var(--fg);
-            opacity: 0.5;
-            /*color: transparent;
-            background: linear-gradient(90deg, var(--bg) -50%, var(--fg) 50%, var(--bg) 150%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;*/
-        }
+        gap: 1.4rem;
+        padding-block: 1.75rem;
     }
 
     .logos {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        gap: 3rem;
-
-        img {
-            height: 3rem;
-            width: auto;
-            filter: grayscale(1);
-            opacity: 0.6;
-            transition: opacity 0.2s ease;
-
-            &:hover {
-                opacity: 1;
-            }
-        }
+        gap: 5vw;
     }
-}
 
-@media screen and (max-width: 800px) {
-    .container {
-        margin-top: -2rem;
-        padding-top: 2rem;
-        padding-bottom: 6rem;
-        gap: 2rem;
+    .logos img {
+        height: min(7vw, 2.4rem);
+    }
 
-        .title h1 {
-            font-size: 1.25rem;
-        }
-
-        .logos {
-            gap: 2rem;
-
-            img {
-                height: 2.5rem;
-            }
-        }
+    .logos a:last-child img {
+        height: min(5.5vw, 1.85rem);
     }
 }

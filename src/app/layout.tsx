@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
 import { GeistSans } from 'geist/font/sans';
 import "cal-sans";
 import "./globals.css";
-
-const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Amber",
@@ -28,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={[inter.className, GeistSans.className].join(' ')}>{children}</body>
+      <body className={[GeistSans.className, GeistSans.variable, GeistMono.variable].join(' ')}>{children}</body>
     </html>
   );
 }

@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "./Features.module.css";
 import Image from "next/image";
 
@@ -13,12 +12,12 @@ const FEATURES = [
     {
         icon: iconSyntax,
         title: "Modern Syntax",
-        paragraph: "ECMA Script-like syntax."
+        paragraph: "Write scripts with familiar JavaScript-like syntax."
     },
     {
         icon: iconRuntime,
         title: "Runtime Safety",
-        paragraph: "Amber ensures that you handle everything that could fail."
+        paragraph: "Handle commands that can fail before you run your script."
     },
     {
         icon: iconTypes,
@@ -37,25 +36,24 @@ const FEATURES = [
     },
     {
         icon: iconStdlib,
-        title: "Library baked in",
-        paragraph: "Standard library with many useful functions."
+        title: "Standard Library",
+        paragraph: "Work with text, files and arrays using built-in functions."
     }
 ];
 
 export default function Features() {
     return (
-        <div className={styles.container}>
-            {FEATURES.map((feature, index) => (
-                <div className={styles.card} key={index}>
-                    <div className={styles.icon}>
-                        <Image src={feature.icon} alt={feature.title} style={{ width: '100%', height: '100%' }} />
+        <section id="features" className={styles.section}>
+            <h2>Why Amber?</h2>
+            <div className={styles.grid}>
+                {FEATURES.map(feature => (
+                    <div className={styles.feature} key={feature.title}>
+                        <Image src={feature.icon} alt="" width={46} height={46} />
+                        <h3>{feature.title}</h3>
+                        <p>{feature.paragraph}</p>
                     </div>
-                    <div className={styles['text-container']}>
-                        <div className={styles.title}>{feature.title}</div>
-                        <p className={styles.paragraph}>{feature.paragraph}</p>
-                    </div>
-                </div>
-            ))}
-        </div>
+                ))}
+            </div>
+        </section>
     );
 }

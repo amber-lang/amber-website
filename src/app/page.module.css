@@ -1,6 +1,40 @@
 .main {
-  min-height: 100vh; /* Ensures it starts at full viewport height */
-  height: auto; /* Let it grow with the content */
-  overflow: visible; /* No clipping of the sticky child */
-  position: relative; /* Keeps sticky children within bounds */
+    --content: min(89%, 74rem);
+    --accent: #ff963d;
+    --muted: #bbb6b1;
+    --line: #ffffff20;
+    --mono: var(--font-geist-mono), monospace;
+    --display: "Cal Sans", var(--font-geist-sans), sans-serif;
+    --spacing: clamp(4rem, 7vw, 7rem);
+    color: #faf8f6;
+    background: #100f0e;
+    min-height: 100vh;
+}
+
+.main :is(a, button, summary):focus-visible {
+    outline: 2px solid #ffb85b;
+    outline-offset: 4px;
+}
+
+.main :is(button, a) {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.main button {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+}
+
+.main h2 {
+    font: 600 clamp(2.25rem, 4vw, 3.5rem)/1.1 var(--display);
+    letter-spacing: 0;
+}
+
+.main section[id] {
+    scroll-margin-top: 6rem;
+}
+
+.main ::selection {
+    background: #ff913e55;
 }
