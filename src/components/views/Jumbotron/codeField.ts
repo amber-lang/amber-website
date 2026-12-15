@@ -6,18 +6,34 @@ const alternatives: Record<string, string[]> = {
     return: ["echo"],
     let: ["const"],
     continue: ["break"],
-    '"Hello, {name}!"': ['"Howdy, {name}!"'],
-    '"Hi, {name}!"': ['"Hi, {name}."'],
-    '"Missing name"': ['"Invalid name"'],
-    '"src/{name}.ab"': ['"lib/{name}.ab"'],
-    '"main"': ['"core"', '"init"'],
-    '"test"': ['"demo"', '"util"'],
-    '"amber"': ['"shell"', '"hello"'],
-    '"bash"': ['"main"', '"test"'],
-    "2": ["3", "4"],
-    "8": ["5", "7"],
-    "21": ["34", "55"],
-    "*": ["+", "-"],
+    '"Hello, {name}!"': ['"Howdy, {name}!"', '"Hey, {name}!"', '"Hola, {name}!"', '"Ahoy, {name}!"'],
+    '"Hi, {name}!"': ['"Hi, {name}."', '"Yo, {name}!"', '"Hey {name}!"', '"Bye, {name}!"'],
+    '"Missing name"': ['"Invalid name"', '"Empty name"', '"Blank name"', '"Unknown name"'],
+    '"src/{name}.ab"': ['"lib/{name}.ab"', '"bin/{name}.ab"', '"app/{name}.ab"', '"cli/{name}.ab"'],
+    '"main"': ['"core"', '"init"', '"base"', '"boot"'],
+    '"test"': ['"demo"', '"util"', '"spec"', '"misc"'],
+    '"amber"': ['"shell"', '"hello"', '"world"', '"posix"'],
+    '"bash"': ['"zsh"', '"ksh"', '"main"', '"test"'],
+    "2": ["3", "4", "5", "6"],
+    "8": ["5", "7", "3", "13"],
+    "21": ["34", "55", "89", "13"],
+    "*": ["+", "-", "/"],
+};
+
+// On import lines a name can turn into another function from the same std
+// module. The choices never overlap, so a line cannot import a name twice.
+const imports: Record<string, string[]> = {
+    file_exists: ["dir_exists", "file_glob", "dir_create"],
+    file_read: ["file_write", "file_append", "file_chmod"],
+    env_var_get: ["env_var_set", "env_var_test", "env_file_load", "is_command"],
+    date_now: ["date_add", "date_sub"],
+    date_format_posix: ["date_from_posix"],
+    array_contains: ["array_find", "array_first", "array_last", "array_filled"],
+    split: ["split_lines", "slice", "replace"],
+    trim: ["trim_left", "trim_right", "reversed"],
+    join: ["starts_with", "ends_with", "char_at"],
+    uppercase: ["lowercase", "capitalized", "count_words"],
+    parse_int: ["parse_num", "match_regex", "text_contains"],
 };
 
 // Every source line is a phrase that is shown or hidden as a whole, so the
@@ -26,8 +42,9 @@ const lines = programs.join("\n").replace(/return (.+)/g, "return ($1)")
     .split("\n").map(line => line.trim()).filter(Boolean);
 const tokens = lines.flatMap((text, phrase) => {
     const words = Array.from(text.matchAll(/("[^"]*"|\w+|\S)( ?)/g));
+    const swaps = text.startsWith("import ") ? imports : alternatives;
     return words.map(([, word, space], i) => {
-        const choices = [word, ...(alternatives[word] ?? [])];
+        const choices = [word, ...(swaps[word] ?? [])];
         const width = Math.max(...choices.map(choice => choice.length));
         // Lines are joined by a single space.
         const gap = i === words.length - 1 ? 1 : space.length;
@@ -165,8 +182,11 @@ export function codeField(canvas: HTMLCanvasElement, snippet: HTMLPreElement) {
         if (!visible || reduced.matches || document.hidden) return;
         timer = window.setInterval(() => {
             if (!animated.length) return;
-            for (let i = 0; i < animated.length * 0.04; i++) {
+            // Far from the content a word turns over about ten times as often as
+            // it used to; towards the content it slows to a near standstill.
+            for (let i = 0; i < animated.length * 0.4; i++) {
                 const slot = animated[Math.floor(Math.random() * animated.length)];
+                if (Math.random() > slot.density ** 2) continue;
                 const { choices, width } = slot.token;
                 slot.index = (slot.index + 1) % choices.length;
                 ctx.clearRect(slot.x, slot.y, width * cell, line);

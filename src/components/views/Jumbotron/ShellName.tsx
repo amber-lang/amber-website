@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./Jumbotron.module.css";
 
-// Shells amber compiles to. The name rolls like a counter: every letter
-// column turns on its own, a little after the previous one.
+// Shells amber compiles to. The name rolls like a counter: the old word turns
+// up and away while the new one comes in from below. Each word stays one run
+// of text, so the font keeps its own spacing between the letters.
 const shells = ["bash", "zsh", "ksh"];
-const columns = Math.max(...shells.map(shell => shell.length));
-const letters = (shell: string) => Array.from({ length: columns }, (_, i) => shell[i] ?? " ");
 
 export default function ShellName() {
     const [index, setIndex] = useState(0);
+    const [width, setWidth] = useState<string>();
+    const incoming = useRef<HTMLSpanElement>(null);
 
     useEffect(() => {
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -18,25 +19,27 @@ export default function ShellName() {
         return () => window.clearInterval(timer);
     }, []);
 
-    const current = letters(shells[index % shells.length]);
-    const previous = index ? letters(shells[(index - 1) % shells.length]) : current;
-    let delay = 0;
+    // The wheel eases to the width of the new word instead of jumping. It is
+    // kept in em, so it holds when the heading resizes with the window.
+    useLayoutEffect(() => {
+        const measure = () => {
+            const word = incoming.current;
+            if (!word) return;
+            const size = parseFloat(getComputedStyle(word).fontSize);
+            setWidth(`${word.getBoundingClientRect().width / size}em`);
+        };
+        measure();
+        document.fonts?.ready.then(measure);
+    }, [index]);
+
+    const current = shells[index % shells.length];
+    const previous = index ? shells[(index - 1) % shells.length] : null;
 
     return (
         <>
-            <span className={styles.shell} aria-hidden="true">
-                {current.map((char, i) => {
-                    if (char === previous[i]) {
-                        return <span className={styles.column} key={i}><span className={styles.letter}>{char}</span></span>;
-                    }
-                    const style = { animationDelay: `${delay++ * 70}ms` };
-                    return (
-                        <span className={styles.column} key={i}>
-                            <span className={`${styles.letter} ${styles.out}`} key={`out-${index}`} style={style}>{previous[i]}</span>
-                            <span className={`${styles.letter} ${styles.in}`} key={`in-${index}`} style={style}>{char}</span>
-                        </span>
-                    );
-                })}
+            <span className={styles.shell} style={{ width }} aria-hidden="true">
+                {previous && <span className={`${styles.letter} ${styles.out}`} key={`out-${index}`}>{previous}</span>}
+                <span className={`${styles.letter} ${previous ? styles.in : ""}`} key={`in-${index}`} ref={incoming}>{current}</span>
             </span>
             <span className={styles.hidden}>bash, zsh or ksh</span>
         </>

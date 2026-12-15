@@ -22,39 +22,35 @@
 }
 
 .text h1 {
-    font: 600 clamp(3rem, 5.6vw, 4.8rem)/1.08 var(--mono);
-    letter-spacing: -0.04em;
-    word-spacing: -0.1em;
+    font: 600 clamp(3.2rem, 6vw, 5.2rem)/1.05 var(--display);
+    letter-spacing: -0.01em;
+    word-spacing: 0.1em;
 }
 
 .name {
     position: relative;
     display: inline-block;
-    font-family: var(--display);
-    font-size: 1.12em;
-    letter-spacing: 0;
 }
 
 /* A light gradient rising from a deeper amber at the bottom. Each rolling
    letter carries its own copy, since a clip on the parent would leave a
    still image of the moving glyphs behind. */
 .bash, .letter {
-    color: #e39a5f;
-    background: linear-gradient(to top, #d0743a, #e39a5f 75%);
+    color: #ff9a42;
+    background: linear-gradient(to top, #f0600c, #ff9a42 75%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
-.shell {
-    display: inline-flex;
-}
-
-/* One counter wheel: the outgoing and incoming letters share a cell, and the
+/* One counter wheel: the outgoing and incoming words share a cell, and the
    clip hides them once they roll past the line. */
-.column {
+.shell {
     display: inline-grid;
-    clip-path: inset(0 -0.2em);
+    justify-items: start;
+    white-space: nowrap;
+    clip-path: inset(0 -1em);
+    transition: width 520ms cubic-bezier(.3,0,.15,1);
 }
 
 .letter {
