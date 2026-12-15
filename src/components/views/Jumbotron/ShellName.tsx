@@ -14,9 +14,20 @@ export default function ShellName() {
     const incoming = useRef<HTMLSpanElement>(null);
 
     useEffect(() => {
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const timer = window.setInterval(() => setIndex(index => index + 1), 2800);
-        return () => window.clearInterval(timer);
+        // Rolls only while motion is allowed, and stops or restarts as soon
+        // as the visitor changes the setting.
+        const query = matchMedia("(prefers-reduced-motion: reduce)");
+        let timer: number | undefined;
+        const sync = () => {
+            window.clearInterval(timer);
+            timer = query.matches ? undefined : window.setInterval(() => setIndex(index => index + 1), 2800);
+        };
+        sync();
+        query.addEventListener("change", sync);
+        return () => {
+            query.removeEventListener("change", sync);
+            window.clearInterval(timer);
+        };
     }, []);
 
     // The wheel eases to the width of the new word instead of jumping. It is

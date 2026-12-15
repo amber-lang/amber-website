@@ -65,6 +65,12 @@
     animation: roll-in 520ms cubic-bezier(.3,0,.15,1.25) backwards;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .shell { transition: none; }
+    .out { display: none; }
+    .in { animation: none; }
+}
+
 @keyframes roll-out {
     to { transform: translateY(-100%); opacity: 0; }
 }

@@ -1,12 +1,26 @@
 "use client";
 
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import styles from "./Snowfall.module.css";
 
 const Snowfall = lazy(() => import("./Snowfall"));
 
 const storageKey = "amber-snow";
+
+// The snow is decoration. If its chunk fails to load, it quietly stays away
+// instead of taking the whole page down with it.
+class SnowBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+    state = { failed: false };
+
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+
+    render() {
+        return this.state.failed ? null : this.props.children;
+    }
+}
 
 // Navbar switch for the seasonal snow. The snow itself is portalled into
 // the body, because the bar's backdrop filter would trap a fixed canvas.
@@ -41,9 +55,11 @@ export default function SnowToggle() {
                 </svg>
             </button>
             {mounted && enabled && createPortal(
-                <Suspense fallback={null}>
-                    <Snowfall />
-                </Suspense>,
+                <SnowBoundary>
+                    <Suspense fallback={null}>
+                        <Snowfall />
+                    </Suspense>
+                </SnowBoundary>,
                 document.body,
             )}
         </>
