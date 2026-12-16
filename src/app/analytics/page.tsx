@@ -37,22 +37,21 @@ const DataTable = () => {
         fetchData(true);
     }, []);
 
-    /* eslint-disable */
-    const handleScroll = () => {
+    const handleScroll = useCallback(() => {
         if (
-            window.innerHeight + document.documentElement.scrollTop !==
-                document.documentElement.offsetHeight ||
+            window.innerHeight + document.documentElement.scrollTop <
+                document.documentElement.offsetHeight - 1 ||
             loading ||
             !hasMore
         )
             return;
         fetchData();
-    };
+    }, [loading, hasMore, fetchData]);
 
     useEffect(() => {
-        window.addEventListener("scroll", handleScroll);
+        window.addEventListener("scroll", handleScroll, { passive: true });
         return () => window.removeEventListener("scroll", handleScroll);
-    }, [handleScroll, fetchData]);
+    }, [handleScroll]);
 
     return (
         <div className={style.main}>

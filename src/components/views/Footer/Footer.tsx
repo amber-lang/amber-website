@@ -1,29 +1,22 @@
+import AmberCrystal from "./AmberCrystal";
 import CallToActionButton from "@/components/atoms/CallToActionButton/CallToActionButton";
+import SeasonalLogoType from "@/components/atoms/LogoType/LogoType";
 import styles from "./Footer.module.css";
-import Link from "next/link";
-import Button from "@/components/atoms/Button/Button";
 
 export default function Footer() {
     return (
-        <div>
-            <div className={styles.container}>
-                <div>
-                    <div className={styles.title}>
-                        <h1>
-                            Discover the joy of shell scripting
-                        </h1>
-                    </div>
-                    <a href="https://docs.amber-lang.com">
-                        <CallToActionButton>
-                            show_docs
-                        </CallToActionButton>
-                    </a>
-                </div>
+        <footer className={styles.footer}>
+            <div className={styles.cta}>
+                <h2>Discover the joy of shell scripting.</h2>
+                <CallToActionButton />
+                <AmberCrystal />
             </div>
-            <div className={styles.footer}>
-                <div className={styles.author}>© 2024 Amber</div>
-                <Link href="/analytics">View telemetry data</Link>
+            <div className={styles.bottom}>
+                <a className={styles.logo} href="#" aria-label="amber home"><SeasonalLogoType /></a>
+                <span>© {new Date().getFullYear()} amber</span>
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/analytics">View telemetry data</a>
             </div>
-        </div>
+        </footer>
     );
 }

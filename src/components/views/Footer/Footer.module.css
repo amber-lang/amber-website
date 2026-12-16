@@ -1,81 +1,59 @@
-.container {
-    margin-top: 2rem;
-    height: 40rem;
-    background: radial-gradient(ellipse 50% 35% at bottom, #D5441C33, var(--bg));
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-
-    .title {
-        text-align: center;
-        padding-bottom: min(10vh, 6rem);
-
-        & h1 {
-            padding: 0 4rem;
-            display: inline-block;
-            font-family: "Cal Sans";
-            font-size: 5rem;
-            letter-spacing: 1px;
-            background:
-                linear-gradient(90deg, var(--bg) -10%, #D6D6D6 30%, #FFDDCF 80%, var(--bg) 105%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: shine 10s infinite;
-        }
-    }
-
-    & > * {
-        margin: auto;
-    }
-}
-
 .footer {
-    height: 10rem;
-    background: radial-gradient(ellipse 50% 35% at top, #D5441C18, var(--bg));
-    color: #784929;
-    font-size: 1rem;
-    font-weight: 600;
+    border-top: 1px solid var(--line);
+}
+
+.cta {
+    text-align: center;
+    padding: var(--spacing) 5% 0;
+    background: radial-gradient(ellipse 32rem 25rem at 50% 100%, #ed610018, transparent);
+    border-bottom: 1px solid var(--line);
+}
+
+.crystal {
+    display: block;
+    margin: 3rem auto 0;
+    width: min(100%, 39rem);
+    height: auto;
+    aspect-ratio: 1280 / 952;
+}
+
+.cta h2 {
+    font-size: clamp(2.4rem, 5.2vw, 4.5rem);
+    max-width: 15em;
+    margin: 0 auto 2rem;
+    text-wrap: balance;
+}
+
+.bottom {
+    width: var(--content);
+    margin: auto;
     display: flex;
-    justify-content: center;
     align-items: center;
-
-    .author {
-        display: inline-block;
-        margin: 0 2rem;
-        color: #4F321F;
-    }
-
-    & > a:hover {
-        text-decoration: underline;
-    }
+    gap: 1.5rem;
+    padding-block: 2.5rem;
+    font-size: 0.9rem;
+    color: var(--muted);
 }
 
-@media screen and (max-width: 800px) {
-    .container {
-        height: 25rem;
-
-        .title {
-            padding-bottom: 3rem;
-
-            & h1 {
-                font-size: 3rem;
-            }
-        }
-
-        .caption h1 {
-            font-size: 1.5rem;
-        }
-    }
-    .footer {
-        flex-direction: column-reverse;
-        gap: 0.5rem;
-    }
+.logo {
+    height: 1.3rem;
 }
 
-@media screen and (max-width: 420px) {
-    .container .title h1 {
-        font-size: 2.5rem;
+.bottom a:last-child {
+    margin-left: auto;
+}
+
+.bottom a:hover {
+    color: var(--accent);
+}
+
+@media (max-width: 480px) {
+    .bottom {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .logo {
+        width: 100%;
     }
 }

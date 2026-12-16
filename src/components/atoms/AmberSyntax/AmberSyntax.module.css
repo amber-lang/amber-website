@@ -1,31 +1,17 @@
-.keyword {
-    color: #9D00A8;
-}
-
-.ident {
-    color: #F54C4C;
-}
-
-.function {
-    color: #0086FF;
-}
-
-.type {
-    color: #FFA400;
-}
-
-.delimiter {
-    color: #808080;
-}
-
-.number {
-    color: #E0661C;
-}
-
-.region {
-    color: #559720;
-}
+.keyword { color: #ff812b; }
+.ident { color: #e8e4de; }
+.function { color: #2f86ff; }
+.type { color: #ffc96e; }
+.delimiter { color: #bbb6b1; }
+.number { color: #ff812b; }
+.region { color: #c4dc62; }
 
 .indent {
     margin-left: 4ch;
+}
+
+@media (max-width: 600px) {
+    .indent {
+        margin-left: 2ch;
+    }
 }

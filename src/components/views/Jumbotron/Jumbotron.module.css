@@ -1,202 +1,202 @@
-.jumbotron {
-    display: flex;
-    flex-direction: row;
+.hero {
     position: relative;
-    max-width: 100rem;
-    margin-left: auto;
-    margin-right: auto;
+    isolation: isolate;
+    overflow: clip;
+    background:
+        radial-gradient(ellipse 70% 45% at 50% 110%, #c2410c24, transparent 75%),
+        #100f0e;
+}
+
+.inner {
+    width: var(--content);
+    margin: auto;
+    padding-block: clamp(6rem, 8.6vw, 8rem);
+    display: grid;
+    grid-template-columns: 0.95fr 1fr;
+    align-items: center;
+    gap: 5%;
+}
+
+.text {
+    min-width: 0;
+}
+
+.text h1 {
+    font: 600 clamp(3.2rem, 6vw, 5.2rem)/1.05 var(--display);
+    letter-spacing: -0.01em;
+    word-spacing: 0.1em;
+}
+
+.name {
+    position: relative;
+    display: inline-block;
+}
+
+/* A light gradient rising from a deeper amber at the bottom. Each rolling
+   letter carries its own copy, since a clip on the parent would leave a
+   still image of the moving glyphs behind. */
+.bash, .letter {
+    color: #ff9a42;
+    background: linear-gradient(to top, #f0600c, #ff9a42 75%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* One counter wheel: the outgoing and incoming words share a cell, and the
+   clip hides them once they roll past the line. */
+.shell {
+    display: inline-grid;
+    justify-items: start;
+    white-space: nowrap;
+    clip-path: inset(0 -1em);
+    transition: width 520ms cubic-bezier(.3,0,.15,1);
+}
+
+.letter {
+    grid-area: 1 / 1;
+}
+
+.out {
+    animation: roll-out 520ms cubic-bezier(.5,0,.2,1) forwards;
+}
+
+.in {
+    animation: roll-in 520ms cubic-bezier(.3,0,.15,1.25) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shell { transition: none; }
+    .out { display: none; }
+    .in { animation: none; }
+}
+
+@keyframes roll-out {
+    to { transform: translateY(-100%); opacity: 0; }
+}
+
+@keyframes roll-in {
+    from { transform: translateY(100%); opacity: 0; }
+}
+
+.hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
-    padding-bottom: 4rem;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.text p {
+    margin-top: 1.6rem;
+    max-width: 30em;
+    font: 400 clamp(0.95rem, 1.3vw, 1.1rem)/1.65 var(--mono);
+    letter-spacing: -0.01em;
+    color: #c4bfbb;
+    text-wrap: pretty;
+}
+
+.actions {
+    display: grid;
+    width: min(100%, 20.75rem);
+    grid-template-columns: 1.1fr 1fr;
+    gap: 0.9rem;
+    margin: 2rem 0 1.25rem;
+}
+
+.demo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    font: 550 0.95rem/1 var(--mono);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    background: #ffffff08;
+    border: 1px solid #ffffff36;
+    border-radius: 0.65rem;
+    padding-inline: 0.75rem;
+    transition: background 160ms;
+}
+
+.parens {
+    opacity: 0.55;
+}
+
+.demo:hover {
+    background: #ffffff14;
+}
+
+@media (max-width: 850px) {
+    .inner {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 34rem;
+        padding-block: 5rem 4.5rem;
+        gap: 4rem;
+    }
 
     .text {
-        display: inline-block;
-        flex: 1;
-        margin-left: 4rem;
-        margin-top: 4rem;
-
-        .heading {
-            width: 30rem;
-            position: relative;
-            margin-bottom: 0.75rem;
-            height: 3rem;
-            user-select: none;
-        }
-
-        .subheading {
-            font-size: 2rem;
-            font-weight: 100;
-            opacity: 0.7;
-            width: 30rem;
-        }
-
-        .paragraph {
-            margin-top: 1.5rem;
-            font-size: 1.2rem;
-            line-height: 1.5rem;
-            font-weight: 100;
-            width: 500px
-        }
-
-        .cta {
-            margin-top: 2.75rem;
-        }
-    }
-
-    .image {
-        display: inline-block;
-        flex: 1;
-
-        .card {
-            width: 55vw;
-            max-width: 55rem;
-            height: 30rem;
-            margin: 8.5rem 0 0 6rem;
-            text-align: left;
-            position: relative;
-
-            border-width: 1pt;
-            border-style: solid;
-            border-right: 0pt;
-            border-radius: 2rem;
-            border-top-right-radius: 0;
-            border: double 1pt transparent;
-            /* This transforms padding + border to a border gradient */
-            background-image:
-                radial-gradient(ellipse 90% 70% at 40% top, #49423f, #211f1d 50%, var(--bg)),
-                radial-gradient(ellipse at 40% top, white, var(--bg) 70%);
-            background-origin: border-box;
-            background-clip: content-box, border-box;
-
-            .code {
-                position: relative;
-                z-index: 0;
-                margin: 3rem;
-                margin-top: 4rem;
-                background-size: contain;
-                background-repeat: no-repeat;
-                /* background-image: url("/jumbotron-sample-code.svg"); */
-                width: 55vw;
-                max-width: 55rem;
-                height: 30rem;
-            }
-
-            &::before {
-                content: '';
-                display: inline-block;
-                position: absolute;
-                width: inherit;
-                max-width: 55rem;
-                height: inherit;
-                background: linear-gradient(
-                    180deg,
-                    transparent 30%,
-                    color-mix(in srgb, #160f0ccc, transparent 30%),
-                    #160f0c 90%
-                );
-                top: 0;
-                z-index: 5;
-                border-radius: inherit;
-            }
-
-            &::after {
-                content: '';
-                display: inline-block;
-                position: absolute;
-                width: inherit;
-                max-width: 55rem;
-                height: calc(100% + 2rem);
-                background: linear-gradient(90deg, transparent 50%, var(--bg));
-                top: -2rem;
-                border-radius: inherit;
-            }
-        }
-    }
-}
-
-@media screen and (max-width: 800px) {
-    .jumbotron {
+        display: flex;
         flex-direction: column;
-        padding-bottom: 0rem;
+        align-items: center;
+        text-align: center;
+    }
 
-        .text {
-            text-align: center;
-            margin-left: 0;
+    .text h1 {
+        font-size: clamp(2rem, 10vw, 3.4rem);
+    }
 
-            .heading {
-                height: 3.75rem;
-                width: auto;
-            }
-
-            .subheading {
-                font-size: 2rem;
-                width: auto;
-                margin-left: 2rem;
-                margin-right: 2rem;
-                word-spacing: inherit;
-            }
-
-            .paragraph {
-                width: auto;
-                margin-left: 4rem;
-                margin-right: 4rem;
-            }
-        }
-
-        .image .card {
-            width: 100vw;
-            height: 20rem;
-            margin-top: 3rem;
-            margin-left: 2rem;
-
-            .code {
-                width: 100vw;
-                margin: 2rem;
-                margin-top: 2.5rem;
-            }
-        }
+    .text p {
+        margin-top: 1.2rem;
+        text-wrap: balance;
     }
 }
 
-@media screen and (max-width: 500px) {
-    .jumbotron {
-        .text {
-            .subheading {
-                font-size: 1.5rem;
-            }
-        }
+@media (max-width: 440px) {
+    .inner {
+        padding-block: 4.25rem 3.75rem;
+        gap: 1.75rem;
+    }
+
+    .text p {
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    .actions {
+        gap: 0.6rem;
+        margin: 1.25rem 0 0.85rem;
+    }
+
+    .demo {
+        gap: 0.45rem;
+        font-size: 0.925rem;
+        padding-inline: 0.85rem;
     }
 }
 
-@media screen and (max-width: 420px) {
-    .jumbotron {
-        .text {
-            .heading {
-                height: 3rem;
-            }
+/* Installing a command-line tool is a desktop task, so phones only get
+   the call to action and the docs. The amber glow moves to the top, where
+   the stacked layout starts, instead of sitting under the code example. */
+@media (max-width: 600px) {
+    .hero {
+        background:
+            radial-gradient(ellipse 90% 40% at 50% -10%, #c2410c24, transparent 75%),
+            #100f0e;
+    }
 
-            .subheading {
-                font-size: 1.25rem;
-                line-height: 1.5rem;
-                margin: 0rem;
-            }
+    .install {
+        display: none;
+    }
+}
 
-            .paragraph {
-                font-size: 1rem;
-                line-height: 1.25rem;
-                margin-top: 0.75rem;
-                margin-left: 2rem;
-                margin-right: 2rem;
-            }
+@media (prefers-reduced-motion: no-preference) {
+    .demo svg {
+        transition: transform 200ms;
+    }
 
-            .cta {
-                margin: auto;
-                margin-top: 1rem;
-            }
-        }
-
-        .image .card .code {
-            margin: 1.5rem;
-            margin-top: 2rem;
-        }
+    .demo:hover svg {
+        transform: scale(1.2);
     }
 }

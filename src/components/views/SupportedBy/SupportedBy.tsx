@@ -1,4 +1,3 @@
-import Image from "next/image";
 import styles from "./SupportedBy.module.css";
 
 const logos = [
@@ -27,7 +26,7 @@ const logos = [
 
 export default function SupportedBy() {
     return (
-        <div className={styles.container}>
+        <div className={styles.container} data-snow-limit>
             <div className={styles.banner}>
                 <div className={styles.title}>
                     <h2>Supported by</h2>
@@ -35,11 +34,14 @@ export default function SupportedBy() {
                 <div className={styles.logos}>
                     {logos.map((logo) => (
                         <a key={logo.src} href={logo.href}>
-                            <Image
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
                                 src={logo.src}
                                 alt={logo.alt}
                                 width={logo.width}
                                 height={logo.height}
+                                loading="lazy"
+                                decoding="async"
                             />
                         </a>
                     ))}

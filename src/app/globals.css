@@ -36,3 +36,18 @@ a {
     color-scheme: dark;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+/* Safari on iPhone tints the status bar with the page background rather
+   than the theme colour or the sticky bar, so on phones the page uses the
+   navigation bar's colour to keep that strip seamless. */
+@media (max-width: 600px) {
+    body {
+        background: #100f0e;
+    }
+}

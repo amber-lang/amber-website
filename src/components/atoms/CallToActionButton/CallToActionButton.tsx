@@ -1,14 +1,9 @@
 import styles from "./CallToActionButton.module.css";
-import { ReactNode } from "react";
 
-type Props = {
-    children?: ReactNode
-}
-
-export default function CallToActionButton({ children }: Props) {
+export default function CallToActionButton() {
     return (
-        <div className={styles.cta}>
-            {children}
-        </div>
+        <a className={styles.cta} href="https://docs.amber-lang.com">
+            <span>get_started<span className={styles.parens}>()</span></span>
+        </a>
     );
 }
